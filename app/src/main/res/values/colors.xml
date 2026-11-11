@@ -1,5 +1,29 @@
-<?xml version="1.0" encoding="utf-8"?>
+
 <resources>
+
+    <color name="primary">#283593</color>
+    <color name="primary_dark">#1A237E</color>
+    <color name="primary_light">#5C6BC0</color>
+
+    <color name="accent">#00BFA5</color>
+    <color name="accent_light">#B2DFDB</color>
+
+    <color name="background">#F5F7FC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#EEF1F8</color>
+
+    <color name="text_primary">#17213A</color>
+    <color name="text_secondary">#78839B</color>
+    <color name="text_hint">#AAB2C3</color>
+
+    <color name="income">#16A67A</color>
+    <color name="expense">#E85D75</color>
+    <color name="warning">#F5A623</color>
+
+    <color name="divider">#E7EAF1</color>
+    <color name="icon_background">#E9ECFA</color>
+
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
 </resources>

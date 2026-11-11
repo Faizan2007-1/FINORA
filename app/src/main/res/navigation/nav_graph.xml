@@ -1,154 +1,189 @@
 
-<?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/nav_graph"
     app:startDestination="@id/dashboardFragment">
 
+    <!-- 1. Dashboard -->
     <fragment
         android:id="@+id/dashboardFragment"
-        android:name="com.example.finora.PlaceholderFragment"
-        android:label="Dashboard">
-        <argument
-            android:name="screenTitle"
-            app:argType="string"
-            android:defaultValue="Dashboard" />
-    </fragment>
+        android:name="com.example.finora.DashboardFragment"
+        android:label="Dashboard" />
 
-    <fragment
-        android:id="@+id/loginFragment"
-        android:name="com.example.finora.PlaceholderFragment"
-        android:label="Login">
-        <argument
-            android:name="screenTitle"
-            app:argType="string"
-            android:defaultValue="Login" />
-    </fragment>
-
+    <!-- 2. Add Transaction -->
     <fragment
         android:id="@+id/addTransactionFragment"
         android:name="com.example.finora.PlaceholderFragment"
         android:label="Add Transaction">
+
         <argument
             android:name="screenTitle"
             app:argType="string"
             android:defaultValue="Add Transaction" />
     </fragment>
 
+    <!-- 3. Transactions -->
     <fragment
         android:id="@+id/transactionsFragment"
         android:name="com.example.finora.PlaceholderFragment"
         android:label="Transactions">
+
         <argument
             android:name="screenTitle"
             app:argType="string"
             android:defaultValue="Transactions" />
     </fragment>
 
+    <!-- 4. Analytics -->
+    <fragment
+        android:id="@+id/analyticsFragment"
+        android:name="com.example.finora.PlaceholderFragment"
+        android:label="Analytics">
+
+        <argument
+            android:name="screenTitle"
+            app:argType="string"
+            android:defaultValue="Analytics" />
+    </fragment>
+
+    <!-- 5. Smart Insights -->
     <fragment
         android:id="@+id/smartInsightsFragment"
         android:name="com.example.finora.PlaceholderFragment"
         android:label="Smart Insights">
+
         <argument
             android:name="screenTitle"
             app:argType="string"
             android:defaultValue="Smart Insights" />
     </fragment>
 
+    <!-- 6. What If Simulator -->
     <fragment
-        android:id="@+id/simulatorFragment"
+        android:id="@+id/whatIfSimulatorFragment"
         android:name="com.example.finora.PlaceholderFragment"
         android:label="What-If Simulator">
+
         <argument
             android:name="screenTitle"
             app:argType="string"
             android:defaultValue="What-If Simulator" />
     </fragment>
 
+    <!-- 7. Savings Goals -->
     <fragment
-        android:id="@+id/goalsFragment"
+        android:id="@+id/savingsGoalsFragment"
         android:name="com.example.finora.PlaceholderFragment"
         android:label="Savings Goals">
+
         <argument
             android:name="screenTitle"
             app:argType="string"
             android:defaultValue="Savings Goals" />
     </fragment>
 
+    <!-- 8. Budget -->
     <fragment
         android:id="@+id/budgetFragment"
         android:name="com.example.finora.PlaceholderFragment"
         android:label="Budget">
+
         <argument
             android:name="screenTitle"
             app:argType="string"
             android:defaultValue="Budget" />
     </fragment>
 
+    <!-- 9. Financial Risk -->
     <fragment
-        android:id="@+id/reportFragment"
+        android:id="@+id/financialRiskFragment"
         android:name="com.example.finora.PlaceholderFragment"
-        android:label="More">
+        android:label="Financial Risk">
+
         <argument
             android:name="screenTitle"
             app:argType="string"
-            android:defaultValue="More" />
+            android:defaultValue="Financial Risk" />
     </fragment>
 
+    <!-- 10. Monthly Report -->
     <fragment
-        android:id="@+id/securityFragment"
+        android:id="@+id/reportFragment"
+        android:name="com.example.finora.PlaceholderFragment"
+        android:label="Monthly Report">
+
+        <argument
+            android:name="screenTitle"
+            app:argType="string"
+            android:defaultValue="Monthly Report" />
+    </fragment>
+
+    <!-- 11. Security Center -->
+    <fragment
+        android:id="@+id/securityCenterFragment"
         android:name="com.example.finora.PlaceholderFragment"
         android:label="Security Center">
+
         <argument
             android:name="screenTitle"
             app:argType="string"
             android:defaultValue="Security Center" />
     </fragment>
 
+    <!-- 12. AI Expense Prediction -->
     <fragment
-        android:id="@+id/predictionFragment"
+        android:id="@+id/expensePredictionFragment"
         android:name="com.example.finora.PlaceholderFragment"
         android:label="Expense Prediction">
+
         <argument
             android:name="screenTitle"
             app:argType="string"
-            android:defaultValue="Expense Prediction" />
+            android:defaultValue="AI Expense Prediction" />
     </fragment>
 
+    <!-- 13. AI Budget Recommendation -->
     <fragment
-        android:id="@+id/recommendationFragment"
+        android:id="@+id/budgetRecommendationFragment"
         android:name="com.example.finora.PlaceholderFragment"
         android:label="Budget Recommendation">
+
         <argument
             android:name="screenTitle"
             app:argType="string"
-            android:defaultValue="Budget Recommendation" />
+            android:defaultValue="AI Budget Recommendation" />
     </fragment>
 
+    <!-- 14. Spending Pattern -->
     <fragment
         android:id="@+id/spendingPatternFragment"
         android:name="com.example.finora.PlaceholderFragment"
         android:label="Spending Pattern">
+
         <argument
             android:name="screenTitle"
             app:argType="string"
             android:defaultValue="Spending Pattern" />
     </fragment>
 
+    <!-- 15. Unusual Spending Alert -->
     <fragment
         android:id="@+id/unusualSpendingFragment"
         android:name="com.example.finora.PlaceholderFragment"
         android:label="Unusual Spending">
+
         <argument
             android:name="screenTitle"
             app:argType="string"
-            android:defaultValue="Unusual Spending" />
+            android:defaultValue="Unusual Spending Alert" />
     </fragment>
 
+    <!-- 16. Smart Assistant -->
     <fragment
-        android:id="@+id/assistantFragment"
+        android:id="@+id/smartAssistantFragment"
         android:name="com.example.finora.PlaceholderFragment"
         android:label="Smart Assistant">
+
         <argument
             android:name="screenTitle"
             app:argType="string"

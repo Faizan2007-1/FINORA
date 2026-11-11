@@ -2,6 +2,7 @@
 package com.example.finora
 
 import android.os.Bundle
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -23,16 +24,28 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+
             val systemBars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars()
+            )
+
+            val ime = insets.getInsets(
+                WindowInsetsCompat.Type.ime()
+            )
+
+            val keyboardVisible = insets.isVisible(
+                WindowInsetsCompat.Type.ime()
             )
 
             view.setPadding(
                 systemBars.left,
                 systemBars.top,
                 systemBars.right,
-                systemBars.bottom
+                if (keyboardVisible) ime.bottom else systemBars.bottom
             )
+
+            binding.bottomNavigation.visibility =
+                if (keyboardVisible) View.GONE else View.VISIBLE
 
             insets
         }

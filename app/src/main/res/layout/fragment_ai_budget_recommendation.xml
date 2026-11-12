@@ -1,6 +1,6 @@
 
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#0B1220"
@@ -13,250 +13,225 @@
         android:padding="20dp">
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="AI Budget Planner"
+            android:text="Budget Recommendation"
             android:textColor="#FFFFFF"
-            android:textSize="26sp"
-            android:textStyle="bold"/>
+            android:textSize="24sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Smart recommendations for your money"
-            android:textColor="#9CA3AF"
-            android:textSize="14sp"/>
+            android:text="Plan your monthly spending and improve your savings."
+            android:textColor="#AAB6C8"
+            android:textSize="14sp" />
 
-        <LinearLayout
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:background="#172438"
-            android:orientation="vertical"
-            android:padding="20dp">
+            android:layout_marginTop="22dp"
+            app:cardBackgroundColor="#172638"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="#26394D"
+            app:strokeWidth="1dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="MONTHLY INCOME"
-                android:textColor="#9CA3AF"
-                android:textSize="12sp"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Rs. 100,000"
-                android:textColor="#22C58B"
-                android:textSize="30sp"
-                android:textStyle="bold"/>
-
-            <View
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="18dp"
-                android:background="#34445A"/>
-
-            <TextView
-                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="RECOMMENDED MONTHLY BUDGET"
-                android:textColor="#9CA3AF"
-                android:textSize="12sp"/>
+                android:orientation="vertical"
+                android:padding="18dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Rs. 57,000"
-                android:textColor="#FFFFFF"
-                android:textSize="25sp"
-                android:textStyle="bold"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Monthly Financial Details"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
 
-        </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Monthly Income (Rs.)"
+                    android:textColor="#C5D0DF"
+                    android:textSize="14sp" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
-            android:text="Recommended Category Budgets"
-            android:textColor="#FFFFFF"
-            android:textSize="19sp"
-            android:textStyle="bold"/>
+                <EditText
+                    android:id="@+id/etMonthlyIncome"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="6dp"
+                    android:backgroundTint="#36D6A5"
+                    android:hint="Enter monthly income"
+                    android:inputType="numberDecimal"
+                    android:padding="10dp"
+                    android:text="100000"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#8291A5" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Current Monthly Expenses (Rs.)"
+                    android:textColor="#C5D0DF"
+                    android:textSize="14sp" />
+
+                <EditText
+                    android:id="@+id/etCurrentExpenses"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="6dp"
+                    android:backgroundTint="#36D6A5"
+                    android:hint="Enter current expenses"
+                    android:inputType="numberDecimal"
+                    android:padding="10dp"
+                    android:text="55000"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#8291A5" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGenerateBudget"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="20dp"
+                    android:text="Generate Recommendation"
+                    android:textAllCaps="false"
+                    android:textColor="#0B1220"
+                    android:textSize="15sp"
+                    app:backgroundTint="#36D6A5"
+                    app:cornerRadius="12dp" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="#172438"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Food"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Rs. 15,000"
-                android:textColor="#22C58B"
-                android:textSize="20sp"
-                android:textStyle="bold"/>
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:layout_marginTop="10dp"
-                android:max="100"
-                android:progress="75"
-                android:progressTint="#22C58B"
-                android:progressBackgroundTint="#34445A"/>
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="#172438"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Transport"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Rs. 8,000"
-                android:textColor="#22C58B"
-                android:textSize="20sp"
-                android:textStyle="bold"/>
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:layout_marginTop="10dp"
-                android:max="100"
-                android:progress="40"
-                android:progressTint="#22C58B"
-                android:progressBackgroundTint="#34445A"/>
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="#172438"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Shopping"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Rs. 7,000"
-                android:textColor="#22C58B"
-                android:textSize="20sp"
-                android:textStyle="bold"/>
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:layout_marginTop="10dp"
-                android:max="100"
-                android:progress="35"
-                android:progressTint="#22C58B"
-                android:progressBackgroundTint="#34445A"/>
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="#172438"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Bills &amp; Utilities"
-                android:textColor="#FFFFFF"
-                android:textSize="16sp"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Rs. 10,000"
-                android:textColor="#22C58B"
-                android:textSize="20sp"
-                android:textStyle="bold"/>
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:layout_marginTop="10dp"
-                android:max="100"
-                android:progress="50"
-                android:progressTint="#22C58B"
-                android:progressBackgroundTint="#34445A"/>
-
-        </LinearLayout>
-
-        <LinearLayout
+            android:id="@+id/budgetResultSection"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:background="#12352F"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:visibility="gone">
 
             <TextView
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="AI Recommendation"
-                android:textColor="#22C58B"
-                android:textSize="17sp"
-                android:textStyle="bold"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Try to keep your shopping expenses within Rs. 7,000. Follow your recommended budget to improve your monthly savings."
+                android:text="Your Recommended Budget"
                 android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:lineSpacingExtra="4dp"/>
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="#183D3A"
+                app:cardCornerRadius="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Suggested Monthly Spending Limit"
+                        android:textColor="#C5D0DF"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvRecommendedBudget"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Rs. 57,000"
+                        android:textColor="#36D6A5"
+                        android:textSize="28sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvBudgetMessage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13sp" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="#172638"
+                app:cardCornerRadius="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Budget Breakdown"
+                        android:textColor="#FFFFFF"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvNeedsBudget"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:textColor="#C5D0DF"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvWantsBudget"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:textColor="#C5D0DF"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvSavingsBudget"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:textColor="#36D6A5"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvRemainingBudget"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:textColor="#FFFFFF"
+                        android:textSize="14sp" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:layout_marginBottom="20dp"
+                android:text="Recommendation is based on a simple 50/30/20 budgeting rule. Actual needs may vary."
+                android:textColor="#8291A5"
+                android:textSize="12sp" />
 
         </LinearLayout>
 
     </LinearLayout>
-
 </ScrollView>

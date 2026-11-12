@@ -1,6 +1,5 @@
 
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#0B1220"
@@ -15,52 +14,53 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Spending Alerts"
+            android:text="Unusual Spending"
             android:textColor="#FFFFFF"
-            android:textSize="26sp"
-            android:textStyle="bold"/>
+            android:textSize="24sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Stay informed about unusual expenses"
-            android:textColor="#9CA3AF"
-            android:textSize="14sp"/>
+            android:text="Identify spending that is higher than your normal pattern."
+            android:textColor="#9AA9BC"
+            android:textSize="14sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:background="#38251F"
+            android:layout_marginTop="22dp"
+            android:background="#172638"
             android:orientation="vertical"
             android:padding="18dp">
 
             <TextView
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="!  UNUSUAL SPENDING DETECTED"
-                android:textColor="#FF9B70"
-                android:textSize="14sp"
-                android:textStyle="bold"/>
+                android:text="MONTHLY SPENDING CHECK"
+                android:textColor="#9AA9BC"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
             <TextView
-                android:layout_width="match_parent"
+                android:id="@+id/tvAlertCount"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="Shopping expenses are higher than usual."
-                android:textColor="#FFFFFF"
-                android:textSize="19sp"
-                android:textStyle="bold"/>
+                android:layout_marginTop="12dp"
+                android:text="2 Alerts Found"
+                android:textColor="#FFB454"
+                android:textSize="25sp"
+                android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvAlertSummary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Your shopping spending increased by 65% compared to your usual monthly pattern."
-                android:textColor="#D1D5DB"
-                android:textSize="14sp"
-                android:lineSpacingExtra="4dp"/>
+                android:layout_marginTop="8dp"
+                android:text="Some categories show higher spending than usual."
+                android:textColor="#C3CEDB"
+                android:textSize="14sp" />
 
         </LinearLayout>
 
@@ -68,158 +68,127 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="26dp"
-            android:text="Alert Details"
+            android:text="Detected Spending Alerts"
             android:textColor="#FFFFFF"
-            android:textSize="19sp"
-            android:textStyle="bold"/>
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:background="#172438"
+            android:background="#172638"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="TRANSPORT"
+                android:textColor="#FFB454"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Shopping Expenses"
-                android:textColor="#9CA3AF"
-                android:textSize="14sp"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Rs. 8,250"
+                android:layout_marginTop="8dp"
+                android:text="Transport spending increased"
                 android:textColor="#FFFFFF"
-                android:textSize="27sp"
-                android:textStyle="bold"/>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="16dp"
-                android:background="#34445A"/>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Usual Spending"
-                    android:textColor="#9CA3AF"
-                    android:textSize="14sp"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rs. 5,000"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"/>
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Current Spending"
-                    android:textColor="#9CA3AF"
-                    android:textSize="14sp"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rs. 8,250"
-                    android:textColor="#FF9B70"
-                    android:textSize="14sp"
-                    android:textStyle="bold"/>
-
-            </LinearLayout>
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvTransportAlert"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="65% increase"
-                android:textColor="#FF9B70"
-                android:textSize="17sp"
-                android:textStyle="bold"/>
+                android:layout_marginTop="8dp"
+                android:text="Your spending is higher than your usual amount."
+                android:textColor="#C3CEDB"
+                android:textSize="14sp" />
 
         </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
-            android:text="AI Suggestions"
-            android:textColor="#FFFFFF"
-            android:textSize="19sp"
-            android:textStyle="bold"/>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="#12352F"
+            android:background="#172638"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="SHOPPING"
+                android:textColor="#FFB454"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Recommended Actions"
-                android:textColor="#22C58B"
-                android:textSize="17sp"
-                android:textStyle="bold"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="1. Review your recent shopping purchases."
+                android:layout_marginTop="8dp"
+                android:text="Shopping spending increased"
                 android:textColor="#FFFFFF"
-                android:textSize="14sp"/>
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvShoppingAlert"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="2. Avoid unnecessary purchases this month."
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="3. Keep shopping expenses within your budget."
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"/>
+                android:layout_marginTop="8dp"
+                android:text="Your spending is higher than your usual amount."
+                android:textColor="#C3CEDB"
+                android:textSize="14sp" />
 
         </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="24dp"
+            android:text="Smart Recommendation"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="#183D3A"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Review your recent expenses"
+                android:textColor="#36D6A5"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvUnusualRecommendation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Check whether these additional expenses were necessary. Setting category limits can help control future spending."
+                android:textColor="#D5E8E2"
+                android:textSize="14sp" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
             android:gravity="center"
-            android:text="FINORA Smart Spending Monitor"
-            android:textColor="#64748B"
-            android:textSize="12sp"/>
+            android:text="Prototype analysis based on sample spending data"
+            android:textColor="#718096"
+            android:textSize="11sp" />
 
     </LinearLayout>
 

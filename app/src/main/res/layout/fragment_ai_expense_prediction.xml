@@ -15,7 +15,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="AI Expense Prediction"
+            android:text="Expense Prediction"
             android:textColor="#FFFFFF"
             android:textSize="25sp"
             android:textStyle="bold" />
@@ -24,11 +24,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Get an estimate of your upcoming monthly expenses."
+            android:text="Estimate your upcoming expenses and plan your budget."
             android:textColor="#9AA8BD"
             android:textSize="14sp" />
 
-        <!-- AI Prediction Card -->
+        <!-- Current Expenses -->
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -40,364 +41,165 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="AI MONTHLY FORECAST"
+                android:text="CURRENT MONTHLY EXPENSES"
                 android:textColor="#D1E7DE"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Predicted Expenses"
-                android:textColor="#D1E7DE"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Rs. 16,275"
-                android:textColor="#FFFFFF"
-                android:textSize="31sp"
-                android:textStyle="bold" />
-
-            <TextView
+                android:id="@+id/tvCurrentExpenses"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="7dp"
-                android:text="8.5% Expected Increase"
-                android:textColor="#F5B942"
-                android:textSize="12sp"
+                android:text="Rs. 15,000"
+                android:textColor="#FFFFFF"
+                android:textSize="30sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="13dp"
-                android:text="Illustrative forecast based on sample monthly spending."
+                android:layout_marginTop="8dp"
+                android:text="Based on your sample monthly spending."
                 android:textColor="#D1E7DE"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
 
         </LinearLayout>
 
-        <!-- Monthly Comparison -->
+        <!-- Prediction Input -->
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
-            android:text="Monthly Comparison"
+            android:text="Predict Next Month"
             android:textColor="#FFFFFF"
             android:textSize="19sp"
             android:textStyle="bold" />
 
-        <LinearLayout
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
+            android:layout_marginTop="18dp"
+            android:text="Expected Expense Increase (%)"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etExpectedIncrease"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="9dp"
+            android:background="@drawable/bg_surface_card"
+            android:hint="Example: 8.5"
+            android:inputType="numberDecimal"
+            android:paddingStart="15dp"
+            android:paddingEnd="15dp"
+            android:singleLine="true"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#8290A5"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/btnPredictExpenses"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_balance_card"
+            android:gravity="center"
+            android:text="Predict Expenses"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- Results -->
+
+        <LinearLayout
+            android:id="@+id/predictionResultSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
             android:background="@drawable/bg_surface_card"
             android:orientation="vertical"
-            android:padding="17dp">
+            android:padding="18dp"
+            android:visibility="gone">
 
-            <LinearLayout
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:text="Prediction Results"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Previous Monthly Expenses"
-                    android:textColor="#AAB6C8"
-                    android:textSize="13sp" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Predicted Next Month Expenses"
+                android:textColor="#9AA8BD"
+                android:textSize="13sp" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rs. 15,000"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
+            <TextView
+                android:id="@+id/tvPredictedExpenses"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Rs. 0"
+                android:textColor="#22C58B"
+                android:textSize="27sp"
+                android:textStyle="bold" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginTop="15dp"
-                android:layout_marginBottom="15dp"
+                android:layout_marginTop="17dp"
                 android:background="#344154" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Predicted Expenses"
-                    android:textColor="#AAB6C8"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rs. 16,275"
-                    android:textColor="#22C58B"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="13dp"
-                android:text="Expected difference: + Rs. 1,275"
-                android:textColor="#F5B942"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-        </LinearLayout>
-
-        <!-- Category Predictions -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="Category-wise Prediction"
-            android:textColor="#FFFFFF"
-            android:textSize="19sp"
-            android:textStyle="bold" />
-
-        <!-- Food -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            android:background="@drawable/bg_surface_card"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Food"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rs. 6,510"
-                    android:textColor="#22C58B"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:layout_marginTop="12dp"
-                android:max="100"
-                android:progress="40"
-                android:progressTint="#22C58B"
-                android:progressBackgroundTint="#344154" />
-
-        </LinearLayout>
-
-        <!-- Transport -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_surface_card"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Transport"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rs. 3,255"
-                    android:textColor="#22C58B"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:layout_marginTop="12dp"
-                android:max="100"
-                android:progress="20"
-                android:progressTint="#22C58B"
-                android:progressBackgroundTint="#344154" />
-
-        </LinearLayout>
-
-        <!-- Shopping -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_surface_card"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Shopping"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rs. 3,255"
-                    android:textColor="#22C58B"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:layout_marginTop="12dp"
-                android:max="100"
-                android:progress="20"
-                android:progressTint="#22C58B"
-                android:progressBackgroundTint="#344154" />
-
-        </LinearLayout>
-
-        <!-- Other -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_surface_card"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Other"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rs. 3,255"
-                    android:textColor="#22C58B"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:layout_marginTop="12dp"
-                android:max="100"
-                android:progress="20"
-                android:progressTint="#22C58B"
-                android:progressBackgroundTint="#344154" />
-
-        </LinearLayout>
-
-        <!-- AI Recommendation -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="AI Recommendation"
-            android:textColor="#FFFFFF"
-            android:textSize="19sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:layout_marginBottom="20dp"
-            android:background="@drawable/bg_action_card"
-            android:orientation="vertical"
-            android:padding="17dp">
+                android:layout_marginTop="15dp"
+                android:text="Expected Increase Amount"
+                android:textColor="#9AA8BD"
+                android:textSize="13sp" />
 
             <TextView
+                android:id="@+id/tvExpenseIncreaseAmount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Monitor your monthly spending"
-                android:textColor="#22C58B"
-                android:textSize="15sp"
+                android:layout_marginTop="6dp"
+                android:text="Rs. 0"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvPredictionInsight"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:lineSpacingExtra="3dp"
-                android:text="Your projected expenses are 8.5% higher than the previous month. Review your food and transport expenses to identify possible savings."
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_action_card"
+                android:padding="14dp"
+                android:text="Your prediction insight will appear here."
                 android:textColor="#AAB6C8"
                 android:textSize="13sp" />
 
         </LinearLayout>
+
+        <!-- Information -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_action_card"
+            android:padding="16dp"
+            android:text="Note: This is a sample projection based on your entered growth rate, not an actual machine learning prediction."
+            android:textColor="#AAB6C8"
+            android:textSize="13sp" />
 
     </LinearLayout>
 

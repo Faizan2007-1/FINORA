@@ -5,10 +5,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.example.finora.databinding.FragmentWhatIfSimulatorBinding
 import java.util.Locale
+import kotlin.math.abs
 
 class WhatIfSimulatorFragment : Fragment() {
 
@@ -23,25 +23,31 @@ class WhatIfSimulatorFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-
         _binding = FragmentWhatIfSimulatorBinding.inflate(
             inflater,
             container,
             false
         )
-
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.tvCurrentSavings.text =
+            "Rs. ${formatAmount(monthlyIncome - monthlyExpenses)}"
+
         binding.btnCalculateScenario.setOnClickListener {
             calculateScenario()
         }
 
-        binding.tvCurrentSavings.text =
-            "Rs. ${formatAmount(monthlyIncome - monthlyExpenses)}"
+        binding.etExpenseReduction.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus) binding.etExpenseReduction.error = null
+        }
+
+        binding.etExtraIncome.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus) binding.etExtraIncome.error = null
+        }
     }
 
     private fun calculateScenario() {
@@ -70,7 +76,7 @@ class WhatIfSimulatorFragment : Fragment() {
             return
         }
 
-        if (extraIncome == null || extraIncome < 0) {
+        if (extraIncome == null || !extraIncome.isFinite() || extraIncome < 0) {
             binding.etExtraIncome.error =
                 "Enter a valid income amount"
             return
@@ -90,15 +96,15 @@ class WhatIfSimulatorFragment : Fragment() {
         binding.tvNewSavings.text =
             "Rs. ${formatAmount(newSavings)}"
 
+        binding.tvNewExpenses.text =
+            "Rs. ${formatAmount(newExpenses)}"
+
         binding.tvMonthlyImpact.text =
             if (monthlyImpact >= 0) {
                 "+ Rs. ${formatAmount(monthlyImpact)}"
             } else {
-                "- Rs. ${formatAmount(kotlin.math.abs(monthlyImpact))}"
+                "- Rs. ${formatAmount(abs(monthlyImpact))}"
             }
-
-        binding.tvNewExpenses.text =
-            "Rs. ${formatAmount(newExpenses)}"
 
         binding.resultSection.visibility = View.VISIBLE
     }

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1017166837108",
+    "project_id": "finora-9e84c",
+    "storage_bucket": "finora-9e84c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1017166837108:android:184b2a49771a9c8321a821",
+        "android_client_info": {
+          "package_name": "com.example.finora"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCsTP6dh6nF7ghBeulQDJNxM1LGNvdPwbw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

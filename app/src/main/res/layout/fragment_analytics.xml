@@ -39,6 +39,7 @@
             android:textColor="#8190AA"
             android:textSize="13sp" />
 
+        <!-- Monthly Overview -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -59,6 +60,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvSelectedMonth"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="November 2026"
@@ -69,7 +71,6 @@
         </LinearLayout>
 
         <!-- Income and Expenses -->
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -94,6 +95,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvTotalIncome"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
@@ -130,6 +132,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvTotalExpenses"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
@@ -150,8 +153,7 @@
 
         </LinearLayout>
 
-        <!-- Savings -->
-
+        <!-- Net Savings -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -169,6 +171,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvNetSavings"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
@@ -178,6 +181,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvSavingsPercentage"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
@@ -186,6 +190,7 @@
                 android:textSize="12sp" />
 
             <ProgressBar
+                android:id="@+id/progressSavings"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
                 android:layout_height="8dp"
@@ -198,7 +203,6 @@
         </LinearLayout>
 
         <!-- Income vs Expenses -->
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -239,6 +243,7 @@
                     android:textStyle="bold" />
 
                 <ProgressBar
+                    android:id="@+id/progressIncome"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="0dp"
                     android:layout_height="10dp"
@@ -266,6 +271,7 @@
                     android:textStyle="bold" />
 
                 <ProgressBar
+                    android:id="@+id/progressExpenses"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="0dp"
                     android:layout_height="10dp"
@@ -278,6 +284,7 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/tvExpenseRatio"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
@@ -288,7 +295,6 @@
         </LinearLayout>
 
         <!-- Expense Breakdown -->
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -392,7 +398,6 @@
         </LinearLayout>
 
         <!-- Financial Insight -->
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

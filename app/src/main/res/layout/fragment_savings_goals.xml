@@ -1,5 +1,6 @@
 
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#0B1220"
@@ -47,6 +48,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvTotalSaved"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -90,6 +92,7 @@
                     android:textSize="12sp" />
 
                 <TextView
+                    android:id="@+id/tvActiveGoals"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
@@ -117,10 +120,11 @@
                     android:textSize="12sp" />
 
                 <TextView
+                    android:id="@+id/tvRemainingAmount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
-                    android:text="Rs. 85,000"
+                    android:text="Rs. 135,000"
                     android:textColor="#FFFFFF"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -151,6 +155,7 @@
             android:padding="17dp">
 
             <TextView
+                android:id="@+id/tvLaptopGoalTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="💻  New Laptop"
@@ -159,6 +164,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvLaptopGoalAmount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -167,6 +173,7 @@
                 android:textSize="13sp" />
 
             <ProgressBar
+                android:id="@+id/progressLaptopGoal"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
                 android:layout_height="9dp"
@@ -177,6 +184,7 @@
                 android:progressBackgroundTint="#344154" />
 
             <TextView
+                android:id="@+id/tvLaptopGoalProgress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="9dp"
@@ -197,6 +205,7 @@
             android:padding="17dp">
 
             <TextView
+                android:id="@+id/tvEmergencyGoalTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="🛡  Emergency Fund"
@@ -205,6 +214,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvEmergencyGoalAmount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -213,6 +223,7 @@
                 android:textSize="13sp" />
 
             <ProgressBar
+                android:id="@+id/progressEmergencyGoal"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
                 android:layout_height="9dp"
@@ -223,6 +234,7 @@
                 android:progressBackgroundTint="#344154" />
 
             <TextView
+                android:id="@+id/tvEmergencyGoalProgress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="9dp"
@@ -243,6 +255,7 @@
             android:padding="17dp">
 
             <TextView
+                android:id="@+id/tvTripGoalTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="✈  Trip Fund"
@@ -251,6 +264,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvTripGoalAmount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -259,6 +273,7 @@
                 android:textSize="13sp" />
 
             <ProgressBar
+                android:id="@+id/progressTripGoal"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
                 android:layout_height="9dp"
@@ -269,6 +284,7 @@
                 android:progressBackgroundTint="#344154" />
 
             <TextView
+                android:id="@+id/tvTripGoalProgress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="9dp"
@@ -287,6 +303,8 @@
             android:layout_marginTop="22dp"
             android:layout_marginBottom="20dp"
             android:background="@drawable/bg_balance_card"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
             android:text="+  Create New Goal"
             android:textColor="#FFFFFF"

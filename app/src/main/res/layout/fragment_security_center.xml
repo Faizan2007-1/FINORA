@@ -24,11 +24,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Protect your account and financial information."
+            android:text="Monitor your account security and learn how to protect your financial data."
             android:textColor="#9AA8BD"
             android:textSize="14sp" />
 
-        <!-- Security Status -->
+        <!-- Security Overview -->
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -42,215 +42,135 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🛡"
-                android:textSize="42sp" />
+                android:text="SECURITY STATUS"
+                android:textColor="#D1E7DE"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvSecurityScore"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Your Security Matters"
+                android:layout_marginTop="12dp"
+                android:text="85 / 100"
                 android:textColor="#FFFFFF"
-                android:textSize="20sp"
+                android:textSize="36sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSecurityLevel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_surface_card"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="7dp"
+                android:text="GOOD PROTECTION"
+                android:textColor="#22C58B"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
+                android:layout_marginTop="12dp"
                 android:gravity="center"
-                android:text="Review the security recommendations below to help protect your FINORA account."
+                android:text="Follow security practices to keep your financial information safe."
+                android:textColor="#D1E7DE"
+                android:textSize="13sp" />
+
+        </LinearLayout>
+
+        <!-- Security Checks -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Security Checklist"
+            android:textColor="#FFFFFF"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15dp"
+            android:background="@drawable/bg_surface_card"
+            android:orientation="vertical"
+            android:padding="17dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Account Protection"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <CheckBox
+                android:id="@+id/checkStrongPassword"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:buttonTint="#22C58B"
+                android:checked="true"
+                android:text="Use a strong and unique password"
+                android:textColor="#D1E7DE"
+                android:textSize="13sp" />
+
+            <CheckBox
+                android:id="@+id/checkEmailSecurity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:buttonTint="#22C58B"
+                android:checked="true"
+                android:text="Keep your email account secure"
+                android:textColor="#D1E7DE"
+                android:textSize="13sp" />
+
+            <CheckBox
+                android:id="@+id/checkDeviceLock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:buttonTint="#22C58B"
+                android:checked="true"
+                android:text="Enable your phone screen lock"
+                android:textColor="#D1E7DE"
+                android:textSize="13sp" />
+
+            <CheckBox
+                android:id="@+id/checkPrivacy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:buttonTint="#22C58B"
+                android:checked="false"
+                android:text="Avoid sharing financial information"
                 android:textColor="#D1E7DE"
                 android:textSize="13sp" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:id="@+id/tvChecklistProgress"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_surface_card"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="8dp"
-                android:text="SECURITY GUIDANCE"
+                android:layout_marginTop="14dp"
+                android:text="3 of 4 security practices completed"
                 android:textColor="#22C58B"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
 
-        <!-- Security Features -->
+        <!-- Security Scan -->
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="Security Features"
-            android:textColor="#FFFFFF"
-            android:textSize="19sp"
-            android:textStyle="bold" />
-
-        <!-- Authentication -->
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            android:background="@drawable/bg_surface_card"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="45dp"
-                android:layout_height="45dp"
-                android:gravity="center"
-                android:text="🔐"
-                android:textSize="23sp" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Secure Authentication"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:text="Protect account access with secure sign-in."
-                    android:textColor="#9AA8BD"
-                    android:textSize="12sp" />
-
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="›"
-                android:textColor="#22C58B"
-                android:textSize="26sp" />
-
-        </LinearLayout>
-
-        <!-- Data Protection -->
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_surface_card"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="45dp"
-                android:layout_height="45dp"
-                android:gravity="center"
-                android:text="🔒"
-                android:textSize="23sp" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Data Protection"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:text="Keep personal and financial data protected."
-                    android:textColor="#9AA8BD"
-                    android:textSize="12sp" />
-
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="›"
-                android:textColor="#22C58B"
-                android:textSize="26sp" />
-
-        </LinearLayout>
-
-        <!-- Privacy -->
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_surface_card"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="45dp"
-                android:layout_height="45dp"
-                android:gravity="center"
-                android:text="👁"
-                android:textSize="23sp" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Privacy Protection"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:text="Maintain privacy of your financial information."
-                    android:textColor="#9AA8BD"
-                    android:textSize="12sp" />
-
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="›"
-                android:textColor="#22C58B"
-                android:textSize="26sp" />
-
-        </LinearLayout>
-
-        <!-- Security Recommendations -->
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="Security Recommendations"
+            android:layout_marginTop="26dp"
+            android:text="Security Review"
             android:textColor="#FFFFFF"
             android:textSize="19sp"
             android:textStyle="bold" />
@@ -258,7 +178,58 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_surface_card"
+            android:orientation="vertical"
+            android:padding="17dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Review your security practices"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSecurityReview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Complete the checklist and review your account protection."
+                android:textColor="#9AA8BD"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/btnSecurityReview"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_balance_card"
+                android:gravity="center"
+                android:text="Review Security"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- Security Tips -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Security Tips"
+            android:textColor="#FFFFFF"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="20dp"
             android:background="@drawable/bg_action_card"
             android:orientation="vertical"
             android:padding="17dp">
@@ -266,7 +237,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="✓  Use a strong password"
+                android:text="1. Protect your password"
                 android:textColor="#22C58B"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -274,16 +245,16 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Create a unique password that is difficult to guess."
+                android:layout_marginTop="5dp"
+                android:text="Never share your password. Use a unique password for your account."
                 android:textColor="#AAB6C8"
                 android:textSize="13sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="✓  Never share your password"
+                android:layout_marginTop="17dp"
+                android:text="2. Secure your device"
                 android:textColor="#22C58B"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -291,16 +262,16 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Keep your login credentials private."
+                android:layout_marginTop="5dp"
+                android:text="Use a screen lock and keep your phone software updated."
                 android:textColor="#AAB6C8"
                 android:textSize="13sp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="✓  Avoid suspicious links"
+                android:layout_marginTop="17dp"
+                android:text="3. Watch out for suspicious links"
                 android:textColor="#22C58B"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -308,44 +279,12 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Do not open unknown links or share sensitive information."
-                android:textColor="#AAB6C8"
-                android:textSize="13sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="✓  Keep your app updated"
-                android:textColor="#22C58B"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Use the latest app version to benefit from security improvements."
+                android:layout_marginTop="5dp"
+                android:text="Avoid unknown links and never enter financial details on untrusted websites."
                 android:textColor="#AAB6C8"
                 android:textSize="13sp" />
 
         </LinearLayout>
-
-        <!-- Security Information Button -->
-
-        <TextView
-            android:id="@+id/btnSecurityInfo"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:layout_marginTop="22dp"
-            android:layout_marginBottom="20dp"
-            android:background="@drawable/bg_balance_card"
-            android:gravity="center"
-            android:text="View Account Security Settings"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold" />
 
     </LinearLayout>
 

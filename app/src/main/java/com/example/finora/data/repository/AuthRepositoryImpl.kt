@@ -5,13 +5,10 @@ import com.example.finora.data.model.UserProfile
 import com.example.finora.data.remote.FirebaseManager
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.android.gms.tasks.Task
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.tasks.await
 
 class AuthRepositoryImpl(
     private val auth: FirebaseAuth = FirebaseManager.auth,
@@ -22,15 +19,16 @@ class AuthRepositoryImpl(
 
     override val currentUser: Flow<UserProfile?> = callbackFlow {
         val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
-            val user = firebaseAuth.currentUser
+            val firebaseUser = firebaseAuth.currentUser
 
-            if (user == null) {
+            if (firebaseUser == null) {
                 trySend(null)
             } else {
-                usersCollection.document(user.uid)
+                usersCollection.document(firebaseUser.uid)
                     .get()
                     .addOnSuccessListener { document ->
-                        val profile = document.toObject(UserProfile::class.java)
+                        val profile =
+                            document.toObject(UserProfile::class.java)
                         trySend(profile)
                     }
                     .addOnFailureListener {
@@ -51,26 +49,47 @@ class AuthRepositoryImpl(
         email: String,
         password: String
     ): Result<UserProfile> {
+
+        var createdUserUid: String? = null
+
         return try {
             val authResult = auth
-                .createUserWithEmailAndPassword(email, password)
-                .awaitResult()
+                .createUserWithEmailAndPassword(
+                    email.trim(),
+                    password
+                )
+                .await()
 
             val firebaseUser = authResult.user
-                ?: throw Exception("User creation failed")
+                ?: throw Exception("Firebase account creation failed.")
+
+            createdUserUid = firebaseUser.uid
 
             val profile = UserProfile(
                 uid = firebaseUser.uid,
-                fullName = fullName,
-                email = email
+                fullName = fullName.trim(),
+                email = email.trim()
             )
 
-            usersCollection.document(firebaseUser.uid)
+            usersCollection
+                .document(firebaseUser.uid)
                 .set(profile)
-                .awaitResult()
+                .await()
 
             Result.success(profile)
+
         } catch (e: Exception) {
+
+            // Remove newly created Auth account if profile saving fails.
+            if (createdUserUid != null) {
+                try {
+                    auth.currentUser?.delete()?.await()
+                    auth.signOut()
+                } catch (cleanupError: Exception) {
+                    e.addSuppressed(cleanupError)
+                }
+            }
+
             Result.failure(e)
         }
     }
@@ -81,21 +100,27 @@ class AuthRepositoryImpl(
     ): Result<UserProfile> {
         return try {
             val authResult = auth
-                .signInWithEmailAndPassword(email, password)
-                .awaitResult()
+                .signInWithEmailAndPassword(
+                    email.trim(),
+                    password
+                )
+                .await()
 
             val firebaseUser = authResult.user
-                ?: throw Exception("Login failed")
+                ?: throw Exception("Login failed.")
 
             val document = usersCollection
                 .document(firebaseUser.uid)
                 .get()
-                .awaitResult()
+                .await()
 
             val profile = document.toObject(UserProfile::class.java)
-                ?: throw Exception("User profile not found")
+                ?: throw Exception(
+                    "Account profile not found. Please contact support."
+                )
 
             Result.success(profile)
+
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -104,21 +129,4 @@ class AuthRepositoryImpl(
     override suspend fun logout() {
         auth.signOut()
     }
-
-    private suspend fun <T> Task<T>.awaitResult(): T =
-        suspendCancellableCoroutine { continuation ->
-            addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    if (continuation.isActive) {
-                        continuation.resume(task.result)
-                    }
-                } else {
-                    if (continuation.isActive) {
-                        continuation.resumeWithException(
-                            task.exception ?: Exception("Firebase operation failed")
-                        )
-                    }
-                }
-            }
-        }
 }

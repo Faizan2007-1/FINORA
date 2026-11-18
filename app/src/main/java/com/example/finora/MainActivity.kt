@@ -9,9 +9,10 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.NavOptions
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
-import androidx.navigation.NavGraph.Companion.findStartDestination
+import com.example.finora.data.remote.FirebaseManager
 import com.example.finora.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
@@ -31,9 +32,15 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-            val keyboardVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+
+            val systemBars =
+                insets.getInsets(WindowInsetsCompat.Type.systemBars())
+
+            val ime =
+                insets.getInsets(WindowInsetsCompat.Type.ime())
+
+            val keyboardVisible =
+                insets.isVisible(WindowInsetsCompat.Type.ime())
 
             view.setPadding(
                 systemBars.left,
@@ -41,9 +48,6 @@ class MainActivity : AppCompatActivity() {
                 systemBars.right,
                 if (keyboardVisible) ime.bottom else systemBars.bottom
             )
-
-            binding.bottomNavigation.visibility =
-                if (keyboardVisible) View.GONE else View.VISIBLE
 
             insets
         }
@@ -53,12 +57,34 @@ class MainActivity : AppCompatActivity() {
 
         val navController = navHostFragment.navController
 
+        // Choose the starting screen according to Firebase login status
+        val navGraph = navController.navInflater
+            .inflate(R.navigation.nav_graph)
+
+        navGraph.setStartDestination(
+            if (FirebaseManager.auth.currentUser != null) {
+                R.id.dashboardFragment
+            } else {
+                R.id.loginFragment
+            }
+        )
+
+        navController.graph = navGraph
+
         binding.bottomNavigation.setupWithNavController(navController)
 
         currentTabId = navController.currentDestination?.id
 
         // Track bottom navigation tab history
-        navController.addOnDestinationChangedListener { _, destination, _ ->
+        navController.addOnDestinationChangedListener {
+                _, destination, _ ->
+
+            val isAuthScreen =
+                destination.id == R.id.loginFragment ||
+                        destination.id == R.id.signupFragment
+
+            binding.bottomNavigation.visibility =
+                if (isAuthScreen) View.GONE else View.VISIBLE
 
             val isBottomTab =
                 binding.bottomNavigation.menu.findItem(destination.id) != null
@@ -88,11 +114,13 @@ class MainActivity : AppCompatActivity() {
 
                     val isBottomTab =
                         currentDestination != null &&
-                                binding.bottomNavigation.menu.findItem(currentDestination) != null
+                                binding.bottomNavigation.menu
+                                    .findItem(currentDestination) != null
 
                     if (isBottomTab && tabHistory.isNotEmpty()) {
 
-                        val previousTabId = tabHistory.removeAt(tabHistory.lastIndex)
+                        val previousTabId =
+                            tabHistory.removeAt(tabHistory.lastIndex)
 
                         suppressHistoryUpdate = true
 
@@ -101,7 +129,8 @@ class MainActivity : AppCompatActivity() {
                                 .setLaunchSingleTop(true)
                                 .setRestoreState(true)
                                 .setPopUpTo(
-                                    navController.graph.findStartDestination().id,
+                                    navController.graph
+                                        .findStartDestination().id,
                                     false,
                                     true
                                 )
@@ -119,7 +148,6 @@ class MainActivity : AppCompatActivity() {
 
                     } else {
 
-                        // Normal Back behavior for other screens
                         isEnabled = false
                         onBackPressedDispatcher.onBackPressed()
                         isEnabled = true

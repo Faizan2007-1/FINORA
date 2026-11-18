@@ -76,17 +76,14 @@ class AuthRepositoryImpl(
                 .set(profile)
                 .await()
 
-            // Send verification email
             firebaseUser.sendEmailVerification().await()
 
-            // Sign out until email is verified
             auth.signOut()
 
             Result.success(profile)
 
         } catch (e: Exception) {
 
-            // Clean up account if signup process fails
             if (createdUserUid != null) {
                 try {
                     auth.currentUser?.delete()?.await()
@@ -116,7 +113,6 @@ class AuthRepositoryImpl(
             val firebaseUser = authResult.user
                 ?: throw Exception("Login failed.")
 
-            // Reject unverified email addresses
             if (!firebaseUser.isEmailVerified) {
                 auth.signOut()
 
@@ -138,6 +134,41 @@ class AuthRepositoryImpl(
             Result.success(profile)
 
         } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun resendVerificationEmail(
+        email: String,
+        password: String
+    ): Result<Unit> {
+
+        return try {
+            val authResult = auth
+                .signInWithEmailAndPassword(
+                    email.trim(),
+                    password
+                )
+                .await()
+
+            val firebaseUser = authResult.user
+                ?: throw Exception("Account not found.")
+
+            if (firebaseUser.isEmailVerified) {
+                auth.signOut()
+                throw IllegalArgumentException(
+                    "Your email is already verified. Please log in."
+                )
+            }
+
+            firebaseUser.sendEmailVerification().await()
+
+            auth.signOut()
+
+            Result.success(Unit)
+
+        } catch (e: Exception) {
+            auth.signOut()
             Result.failure(e)
         }
     }

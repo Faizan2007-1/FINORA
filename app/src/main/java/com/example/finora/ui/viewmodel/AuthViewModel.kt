@@ -27,6 +27,12 @@ class AuthViewModel(
     val isLoading: StateFlow<Boolean> =
         _isLoading.asStateFlow()
 
+    private val _verificationEmailState =
+        MutableStateFlow<Result<Unit>?>(null)
+
+    val verificationEmailState: StateFlow<Result<Unit>?> =
+        _verificationEmailState.asStateFlow()
+
     val currentUser = authRepository.currentUser
 
     // SIGNUP
@@ -105,6 +111,50 @@ class AuthViewModel(
         }
     }
 
+    // RESEND VERIFICATION EMAIL
+    fun resendVerificationEmail(
+        email: String,
+        password: String
+    ) {
+        val validationError = validateLogin(email, password)
+
+        if (validationError != null) {
+            _verificationEmailState.value = Result.failure(
+                IllegalArgumentException(validationError)
+            )
+            return
+        }
+
+        viewModelScope.launch {
+            _isLoading.value = true
+
+            try {
+                val result = authRepository.resendVerificationEmail(
+                    email.trim(),
+                    password
+                )
+
+                _verificationEmailState.value = result.fold(
+                    onSuccess = {
+                        Result.success(Unit)
+                    },
+                    onFailure = { error ->
+                        Result.failure(
+                            IllegalStateException(getFriendlyError(error))
+                        )
+                    }
+                )
+
+            } catch (e: Exception) {
+                _verificationEmailState.value = Result.failure(
+                    IllegalStateException(getFriendlyError(e))
+                )
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
     // SIGNUP VALIDATION
     private fun validateSignup(
         fullName: String,
@@ -170,7 +220,7 @@ class AuthViewModel(
         return null
     }
 
-    // CONVERT FIREBASE ERRORS INTO SIMPLE MESSAGES
+    // FRIENDLY FIREBASE ERRORS
     private fun getFriendlyError(exception: Throwable): String {
 
         if (exception is IllegalArgumentException) {
@@ -248,5 +298,10 @@ class AuthViewModel(
     // CLEAR AUTH STATE
     fun clearAuthState() {
         _authState.value = null
+    }
+
+    // CLEAR VERIFICATION EMAIL STATE
+    fun clearVerificationEmailState() {
+        _verificationEmailState.value = null
     }
 }

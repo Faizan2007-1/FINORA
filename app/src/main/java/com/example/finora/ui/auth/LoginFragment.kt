@@ -46,6 +46,7 @@ class LoginFragment : Fragment() {
         showVerificationMessage(view)
         setupClickListeners()
         observeAuthState()
+        observeVerificationEmailState()
     }
 
     private fun showVerificationMessage(view: View) {
@@ -66,6 +67,10 @@ class LoginFragment : Fragment() {
 
         binding.loginButton.setOnClickListener {
             loginUser()
+        }
+
+        binding.resendVerificationButton.setOnClickListener {
+            resendVerificationEmail()
         }
 
         binding.signupButton.setOnClickListener {
@@ -104,6 +109,36 @@ class LoginFragment : Fragment() {
         authViewModel.login(email, password)
     }
 
+    // RESEND VERIFICATION EMAIL
+    private fun resendVerificationEmail() {
+
+        val email = binding.emailInput.text?.toString()?.trim().orEmpty()
+        val password = binding.passwordInput.text?.toString().orEmpty()
+
+        binding.tilLoginEmail.error = null
+        binding.tilLoginPassword.error = null
+
+        if (email.isBlank()) {
+            binding.tilLoginEmail.error = "Please enter your email first."
+            binding.emailInput.requestFocus()
+            return
+        }
+
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            binding.tilLoginEmail.error = "Please enter a valid email address."
+            binding.emailInput.requestFocus()
+            return
+        }
+
+        if (password.isBlank()) {
+            binding.tilLoginPassword.error = "Enter your password to resend verification email."
+            binding.passwordInput.requestFocus()
+            return
+        }
+
+        authViewModel.resendVerificationEmail(email, password)
+    }
+
     private fun observeAuthState() {
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -117,6 +152,7 @@ class LoginFragment : Fragment() {
 
                         binding.loginButton.isEnabled = !loading
                         binding.signupButton.isEnabled = !loading
+                        binding.resendVerificationButton.isEnabled = !loading
 
                         binding.loginButton.text =
                             if (loading) "Signing In..." else "Login"
@@ -163,6 +199,41 @@ class LoginFragment : Fragment() {
                             }
                         )
                     }
+                }
+            }
+        }
+    }
+
+    // OBSERVE RESEND EMAIL RESULT
+    private fun observeVerificationEmailState() {
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+
+                authViewModel.verificationEmailState.collect { result ->
+
+                    if (result == null) return@collect
+
+                    result.fold(
+                        onSuccess = {
+                            Snackbar.make(
+                                binding.root,
+                                "Verification email sent! Please check your inbox.",
+                                Snackbar.LENGTH_LONG
+                            ).show()
+                        },
+
+                        onFailure = { error ->
+                            Snackbar.make(
+                                binding.root,
+                                error.message
+                                    ?: "Unable to send verification email.",
+                                Snackbar.LENGTH_LONG
+                            ).show()
+                        }
+                    )
+
+                    authViewModel.clearVerificationEmailState()
                 }
             }
         }

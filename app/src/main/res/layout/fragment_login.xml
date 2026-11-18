@@ -203,12 +203,27 @@
 
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <!-- RESEND VERIFICATION EMAIL -->
+                <TextView
+                    android:id="@+id/resendVerificationButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="12dp"
+                    android:padding="6dp"
+                    android:text="Resend Verification Email"
+                    android:textColor="#36D6A5"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:clickable="true"
+                    android:focusable="true" />
+
                 <!-- LOGIN BUTTON -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/loginButton"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
-                    android:layout_marginTop="28dp"
+                    android:layout_marginTop="20dp"
                     android:text="Sign In"
                     android:textAllCaps="false"
                     android:textColor="#0B1426"

@@ -19,5 +19,10 @@ interface AuthRepository {
         password: String
     ): Result<UserProfile>
 
+    suspend fun resendVerificationEmail(
+        email: String,
+        password: String
+    ): Result<Unit>
+
     suspend fun logout()
 }

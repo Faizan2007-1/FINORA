@@ -10,6 +10,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import coil.load
+import coil.transform.CircleCropTransformation
 import com.example.finora.data.repository.AuthRepositoryImpl
 import com.example.finora.databinding.FragmentDashboardBinding
 import kotlinx.coroutines.launch
@@ -26,11 +28,13 @@ class DashboardFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+
         _binding = FragmentDashboardBinding.inflate(
             inflater,
             container,
             false
         )
+
         return binding.root
     }
 
@@ -44,6 +48,7 @@ class DashboardFragment : Fragment() {
             val bundle = Bundle().apply {
                 putString("transactionType", "Income")
             }
+
             findNavController().navigate(
                 R.id.addTransactionFragment,
                 bundle
@@ -55,6 +60,7 @@ class DashboardFragment : Fragment() {
             val bundle = Bundle().apply {
                 putString("transactionType", "Expense")
             }
+
             findNavController().navigate(
                 R.id.addTransactionFragment,
                 bundle
@@ -73,8 +79,11 @@ class DashboardFragment : Fragment() {
     }
 
     private fun observeUserProfile() {
+
         viewLifecycleOwner.lifecycleScope.launch {
+
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+
                 authRepository.currentUser.collect { profile ->
 
                     val userName = profile?.fullName
@@ -82,6 +91,44 @@ class DashboardFragment : Fragment() {
                         ?.takeIf { it.isNotEmpty() }
 
                     binding.tvUserName.text = userName ?: "Your Name"
+
+                    val photoUrl = profile?.photoUrl.orEmpty()
+
+                    if (photoUrl.isNotBlank()) {
+
+                        binding.ivProfile.setPadding(0, 0, 0, 0)
+
+                        binding.ivProfile.load(photoUrl) {
+
+                            crossfade(true)
+
+                            transformations(
+                                CircleCropTransformation()
+                            )
+
+                            listener(
+                                onError = { _, _ ->
+                                    binding.ivProfile.setImageResource(
+                                        R.drawable.ic_profile_user
+                                    )
+
+                                    binding.ivProfile.setPadding(
+                                        13, 13, 13, 13
+                                    )
+                                }
+                            )
+                        }
+
+                    } else {
+
+                        binding.ivProfile.setImageResource(
+                            R.drawable.ic_profile_user
+                        )
+
+                        binding.ivProfile.setPadding(
+                            13, 13, 13, 13
+                        )
+                    }
                 }
             }
         }

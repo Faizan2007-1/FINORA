@@ -19,9 +19,22 @@ interface AuthRepository {
         password: String
     ): Result<UserProfile>
 
+    suspend fun signInWithGoogle(
+        idToken: String
+    ): Result<UserProfile>
+
     suspend fun resendVerificationEmail(
         email: String,
         password: String
+    ): Result<Unit>
+
+    suspend fun uploadProfilePhoto(
+        imageBytes: ByteArray,
+        contentType: String
+    ): Result<String>
+
+    suspend fun updateProfilePhoto(
+        photoUrl: String
     ): Result<Unit>
 
     suspend fun logout()

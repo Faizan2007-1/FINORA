@@ -5,6 +5,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialException
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
@@ -16,6 +20,8 @@ import com.example.finora.R
 import com.example.finora.data.repository.AuthRepositoryImpl
 import com.example.finora.databinding.FragmentLoginBinding
 import com.example.finora.ui.viewmodel.AuthViewModel
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
@@ -78,8 +84,13 @@ class LoginFragment : Fragment() {
                 R.id.action_loginFragment_to_signupFragment
             )
         }
+
+        binding.googleSignInButton.setOnClickListener {
+            signInWithGoogle()
+        }
     }
 
+    // EMAIL AND PASSWORD LOGIN
     private fun loginUser() {
 
         val email = binding.emailInput.text?.toString()?.trim().orEmpty()
@@ -131,7 +142,8 @@ class LoginFragment : Fragment() {
         }
 
         if (password.isBlank()) {
-            binding.tilLoginPassword.error = "Enter your password to resend verification email."
+            binding.tilLoginPassword.error =
+                "Enter your password to resend verification email."
             binding.passwordInput.requestFocus()
             return
         }
@@ -139,6 +151,80 @@ class LoginFragment : Fragment() {
         authViewModel.resendVerificationEmail(email, password)
     }
 
+    // GOOGLE SIGN-IN
+    private fun signInWithGoogle() {
+
+        viewLifecycleOwner.lifecycleScope.launch {
+
+            try {
+                val googleIdOption = GetGoogleIdOption.Builder()
+                    .setFilterByAuthorizedAccounts(false)
+                    .setServerClientId(
+                        getString(R.string.default_web_client_id)
+                    )
+                    .setAutoSelectEnabled(false)
+                    .build()
+
+                val request = GetCredentialRequest.Builder()
+                    .addCredentialOption(googleIdOption)
+                    .build()
+
+                val credentialManager = CredentialManager.create(
+                    requireContext()
+                )
+
+                val result = credentialManager.getCredential(
+                    requireContext(),
+                    request
+                )
+
+                val credential = result.credential
+
+                if (
+                    credential is CustomCredential &&
+                    credential.type ==
+                    GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                ) {
+
+                    val googleCredential =
+                        GoogleIdTokenCredential.createFrom(credential.data)
+
+                    authViewModel.signInWithGoogle(
+                        googleCredential.idToken
+                    )
+
+                } else {
+                    Snackbar.make(
+                        binding.root,
+                        "Google account selection failed. Please try again.",
+                        Snackbar.LENGTH_LONG
+                    ).show()
+                }
+
+            } catch (e: GetCredentialException) {
+
+                if (_binding != null) {
+                    Snackbar.make(
+                        binding.root,
+                        "Google Sign-In cancelled or failed. Please try again.",
+                        Snackbar.LENGTH_LONG
+                    ).show()
+                }
+
+            } catch (e: Exception) {
+
+                if (_binding != null) {
+                    Snackbar.make(
+                        binding.root,
+                        e.message ?: "Unable to sign in with Google.",
+                        Snackbar.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+    }
+
+    // OBSERVE AUTHENTICATION STATE
     private fun observeAuthState() {
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -151,11 +237,12 @@ class LoginFragment : Fragment() {
                             if (loading) View.VISIBLE else View.GONE
 
                         binding.loginButton.isEnabled = !loading
+                        binding.googleSignInButton.isEnabled = !loading
                         binding.signupButton.isEnabled = !loading
                         binding.resendVerificationButton.isEnabled = !loading
 
                         binding.loginButton.text =
-                            if (loading) "Signing In..." else "Login"
+                            if (loading) "Signing In..." else "Sign In"
                     }
                 }
 
@@ -165,6 +252,7 @@ class LoginFragment : Fragment() {
                         if (result == null) return@collect
 
                         result.fold(
+
                             onSuccess = { profile ->
 
                                 authViewModel.clearAuthState()
@@ -175,7 +263,8 @@ class LoginFragment : Fragment() {
                                     Snackbar.LENGTH_SHORT
                                 ).show()
 
-                                if (findNavController().currentDestination?.id ==
+                                if (
+                                    findNavController().currentDestination?.id ==
                                     R.id.loginFragment
                                 ) {
                                     findNavController().navigate(
@@ -215,6 +304,7 @@ class LoginFragment : Fragment() {
                     if (result == null) return@collect
 
                     result.fold(
+
                         onSuccess = {
                             Snackbar.make(
                                 binding.root,

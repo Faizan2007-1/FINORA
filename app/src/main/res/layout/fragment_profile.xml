@@ -46,16 +46,51 @@
                 android:orientation="vertical"
                 android:padding="28dp">
 
-                <TextView
-                    android:id="@+id/tvProfileInitials"
-                    android:layout_width="76dp"
-                    android:layout_height="76dp"
-                    android:background="#24483F"
-                    android:gravity="center"
-                    android:text="F"
+                <FrameLayout
+                    android:layout_width="100dp"
+                    android:layout_height="100dp">
+
+                    <ImageView
+                        android:id="@+id/ivProfilePhoto"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/tvProfileInitials"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="#24483F"
+                        android:gravity="center"
+                        android:text="F"
+                        android:textColor="#36D6A5"
+                        android:textSize="36sp"
+                        android:textStyle="bold" />
+
+                </FrameLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnChangePhoto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="14dp"
+                    android:text="Change Photo"
+                    android:textAllCaps="false"
                     android:textColor="#36D6A5"
-                    android:textSize="30sp"
-                    android:textStyle="bold" />
+                    android:textSize="13sp"
+                    app:backgroundTint="#24483F"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_person"
+                    app:iconTint="#36D6A5" />
+
+                <ProgressBar
+                    android:id="@+id/progressBarPhoto"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginTop="8dp"
+                    android:indeterminateTint="#36D6A5"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/tvProfileName"

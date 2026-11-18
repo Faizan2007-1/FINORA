@@ -111,6 +111,34 @@ class AuthViewModel(
         }
     }
 
+    // GOOGLE SIGN-IN
+    fun signInWithGoogle(idToken: String) {
+        if (idToken.isBlank()) {
+            _authState.value = Result.failure(
+                IllegalArgumentException(
+                    "Google authentication failed. Please try again."
+                )
+            )
+            return
+        }
+
+        viewModelScope.launch {
+            _isLoading.value = true
+
+            try {
+                val result = authRepository.signInWithGoogle(idToken)
+                _authState.value = handleResult(result)
+
+            } catch (e: Exception) {
+                _authState.value = Result.failure(
+                    IllegalStateException(getFriendlyError(e))
+                )
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
     // RESEND VERIFICATION EMAIL
     fun resendVerificationEmail(
         email: String,

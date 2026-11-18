@@ -12,7 +12,20 @@
           "package_name": "com.example.finora"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1017166837108-r6gcb3k6n3nu5evlptsk8a7adtlfpip2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.finora",
+            "certificate_hash": "679a40f74e1307a678ae555dafa4b9ac3bc9be32"
+          }
+        },
+        {
+          "client_id": "1017166837108-h5416tr8rojfdukbpoch06d7obusrpej.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCsTP6dh6nF7ghBeulQDJNxM1LGNvdPwbw"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1017166837108-h5416tr8rojfdukbpoch06d7obusrpej.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

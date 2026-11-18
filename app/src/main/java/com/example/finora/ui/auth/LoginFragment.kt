@@ -43,8 +43,23 @@ class LoginFragment : Fragment() {
             LoginAuthViewModelFactory()
         )[AuthViewModel::class.java]
 
+        showVerificationMessage(view)
         setupClickListeners()
         observeAuthState()
+    }
+
+    private fun showVerificationMessage(view: View) {
+        val message = arguments?.getString("verificationMessage")
+
+        if (!message.isNullOrBlank()) {
+            Snackbar.make(
+                view,
+                message,
+                Snackbar.LENGTH_LONG
+            ).show()
+
+            arguments?.remove("verificationMessage")
+        }
     }
 
     private fun setupClickListeners() {
@@ -114,7 +129,6 @@ class LoginFragment : Fragment() {
                         if (result == null) return@collect
 
                         result.fold(
-
                             onSuccess = { profile ->
 
                                 authViewModel.clearAuthState()

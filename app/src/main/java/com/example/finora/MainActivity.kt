@@ -57,12 +57,21 @@ class MainActivity : AppCompatActivity() {
 
         val navController = navHostFragment.navController
 
-        // Choose the starting screen according to Firebase login status
+        // Allow Dashboard only for verified Firebase users
+        val firebaseUser = FirebaseManager.auth.currentUser
+
+        val isVerifiedUser =
+            firebaseUser != null && firebaseUser.isEmailVerified
+
+        if (firebaseUser != null && !firebaseUser.isEmailVerified) {
+            FirebaseManager.auth.signOut()
+        }
+
         val navGraph = navController.navInflater
             .inflate(R.navigation.nav_graph)
 
         navGraph.setStartDestination(
-            if (FirebaseManager.auth.currentUser != null) {
+            if (isVerifiedUser) {
                 R.id.dashboardFragment
             } else {
                 R.id.loginFragment
@@ -76,8 +85,7 @@ class MainActivity : AppCompatActivity() {
         currentTabId = navController.currentDestination?.id
 
         // Track bottom navigation tab history
-        navController.addOnDestinationChangedListener {
-                _, destination, _ ->
+        navController.addOnDestinationChangedListener { _, destination, _ ->
 
             val isAuthScreen =
                 destination.id == R.id.loginFragment ||

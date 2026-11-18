@@ -21,7 +21,7 @@ class AuthRepositoryImpl(
         val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
             val firebaseUser = firebaseAuth.currentUser
 
-            if (firebaseUser == null) {
+            if (firebaseUser == null || !firebaseUser.isEmailVerified) {
                 trySend(null)
             } else {
                 usersCollection.document(firebaseUser.uid)
@@ -76,11 +76,17 @@ class AuthRepositoryImpl(
                 .set(profile)
                 .await()
 
+            // Send verification email
+            firebaseUser.sendEmailVerification().await()
+
+            // Sign out until email is verified
+            auth.signOut()
+
             Result.success(profile)
 
         } catch (e: Exception) {
 
-            // Remove newly created Auth account if profile saving fails.
+            // Clean up account if signup process fails
             if (createdUserUid != null) {
                 try {
                     auth.currentUser?.delete()?.await()
@@ -98,6 +104,7 @@ class AuthRepositoryImpl(
         email: String,
         password: String
     ): Result<UserProfile> {
+
         return try {
             val authResult = auth
                 .signInWithEmailAndPassword(
@@ -108,6 +115,15 @@ class AuthRepositoryImpl(
 
             val firebaseUser = authResult.user
                 ?: throw Exception("Login failed.")
+
+            // Reject unverified email addresses
+            if (!firebaseUser.isEmailVerified) {
+                auth.signOut()
+
+                throw IllegalArgumentException(
+                    "Please verify your email before logging in. Check your inbox."
+                )
+            }
 
             val document = usersCollection
                 .document(firebaseUser.uid)

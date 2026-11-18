@@ -77,13 +77,11 @@ class SignupFragment : Fragment() {
         val confirmPassword =
             binding.etConfirmPassword.text?.toString().orEmpty()
 
-        // Clear previous errors
         binding.tilFullName.error = null
         binding.tilEmail.error = null
         binding.tilPassword.error = null
         binding.tilConfirmPassword.error = null
 
-        // Full name validation
         if (fullName.isBlank()) {
             binding.tilFullName.error = "Please enter your full name."
             binding.etFullName.requestFocus()
@@ -96,7 +94,6 @@ class SignupFragment : Fragment() {
             return
         }
 
-        // Email validation
         if (email.isBlank()) {
             binding.tilEmail.error = "Please enter your email."
             binding.etEmail.requestFocus()
@@ -109,7 +106,6 @@ class SignupFragment : Fragment() {
             return
         }
 
-        // Password validation
         if (password.isBlank()) {
             binding.tilPassword.error = "Please enter your password."
             binding.etPassword.requestFocus()
@@ -148,7 +144,6 @@ class SignupFragment : Fragment() {
             return
         }
 
-        // Confirm password validation
         if (confirmPassword.isBlank()) {
             binding.tilConfirmPassword.error = "Please confirm your password."
             binding.etConfirmPassword.requestFocus()
@@ -161,7 +156,6 @@ class SignupFragment : Fragment() {
             return
         }
 
-        // All validations passed
         authViewModel.signUp(
             fullName = fullName,
             email = email,
@@ -181,6 +175,7 @@ class SignupFragment : Fragment() {
                             if (loading) View.VISIBLE else View.GONE
 
                         binding.btnCreateAccount.isEnabled = !loading
+
                         binding.btnCreateAccount.text =
                             if (loading) "Creating Account..." else "Create Account"
                     }
@@ -195,8 +190,16 @@ class SignupFragment : Fragment() {
 
                             authViewModel.clearAuthState()
 
+                            val bundle = Bundle().apply {
+                                putString(
+                                    "verificationMessage",
+                                    "Account created! Please check your email and verify your account before logging in."
+                                )
+                            }
+
                             findNavController().navigate(
-                                R.id.action_signupFragment_to_dashboardFragment
+                                R.id.action_signupFragment_to_loginFragment,
+                                bundle
                             )
 
                         } else {

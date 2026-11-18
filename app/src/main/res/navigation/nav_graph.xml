@@ -44,6 +44,11 @@
         android:label="Dashboard" />
 
     <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.example.finora.ProfileFragment"
+        android:label="Profile" />
+
+    <fragment
         android:id="@+id/featuresFragment"
         android:name="com.example.finora.FeaturesFragment"
         android:label="More Features" />

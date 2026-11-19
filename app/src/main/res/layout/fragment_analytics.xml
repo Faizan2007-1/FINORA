@@ -63,7 +63,6 @@
                 android:id="@+id/tvSelectedMonth"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="November 2026"
                 android:textColor="#36D6A5"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -99,7 +98,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
-                    android:text="Rs. 100,000"
+                    android:text="Rs. 0"
                     android:textColor="#36D6A5"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -136,7 +135,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="15dp"
-                    android:text="Rs. 15,000"
+                    android:text="Rs. 0"
                     android:textColor="#FF7B85"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -175,7 +174,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Rs. 85,000"
+                android:text="Rs. 0"
                 android:textColor="#FFFFFF"
                 android:textSize="28sp"
                 android:textStyle="bold" />
@@ -185,7 +184,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:text="85% of your income retained"
+                android:text="0% of your income retained"
                 android:textColor="#D0F5E9"
                 android:textSize="12sp" />
 
@@ -196,7 +195,7 @@
                 android:layout_height="8dp"
                 android:layout_marginTop="18dp"
                 android:max="100"
-                android:progress="85"
+                android:progress="0"
                 android:progressTint="#FFFFFF"
                 android:progressBackgroundTint="#557F83" />
 
@@ -249,7 +248,7 @@
                     android:layout_height="10dp"
                     android:layout_weight="1"
                     android:max="100"
-                    android:progress="100"
+                    android:progress="0"
                     android:progressTint="#36D6A5"
                     android:progressBackgroundTint="#263750" />
 
@@ -277,7 +276,7 @@
                     android:layout_height="10dp"
                     android:layout_weight="1"
                     android:max="100"
-                    android:progress="15"
+                    android:progress="0"
                     android:progressTint="#FF7B85"
                     android:progressBackgroundTint="#263750" />
 
@@ -288,13 +287,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:text="You spent 15% of your total income."
+                android:text="You spent 0% of your total income."
                 android:textColor="#8190AA"
                 android:textSize="12sp" />
 
         </LinearLayout>
 
-        <!-- Expense Breakdown -->
+        <!-- Dynamic Expense Breakdown -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -320,80 +319,22 @@
                 android:textSize="12sp" />
 
             <TextView
+                android:id="@+id/tvNoCategoryData"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"
-                android:text="Food                                      Rs. 6,000"
-                android:textColor="#36D6A5"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:gravity="center"
+                android:text="No expense data available this month."
+                android:textColor="#8190AA"
+                android:textSize="12sp"
+                android:visibility="gone" />
 
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="7dp"
-                android:layout_marginTop="9dp"
-                android:max="100"
-                android:progress="40"
-                android:progressTint="#36D6A5"
-                android:progressBackgroundTint="#263750" />
-
-            <TextView
+            <LinearLayout
+                android:id="@+id/categoryBreakdownContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:text="Transport                            Rs. 3,000"
-                android:textColor="#5DA9FF"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="7dp"
-                android:layout_marginTop="9dp"
-                android:max="100"
-                android:progress="20"
-                android:progressTint="#5DA9FF"
-                android:progressBackgroundTint="#263750" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="Shopping                              Rs. 3,000"
-                android:textColor="#B28AFF"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="7dp"
-                android:layout_marginTop="9dp"
-                android:max="100"
-                android:progress="20"
-                android:progressTint="#B28AFF"
-                android:progressBackgroundTint="#263750" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="Other                                    Rs. 3,000"
-                android:textColor="#FFB86B"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="7dp"
-                android:layout_marginTop="9dp"
-                android:max="100"
-                android:progress="20"
-                android:progressTint="#FFB86B"
-                android:progressBackgroundTint="#263750" />
+                android:orientation="vertical" />
 
         </LinearLayout>
 
@@ -416,10 +357,11 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvFinancialInsight"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="You are retaining a large portion of your income. Keep tracking your expenses to maintain healthy savings."
+                android:text="Add transactions to receive your financial insights."
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"
                 android:lineSpacingExtra="4dp" />

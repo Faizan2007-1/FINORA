@@ -11,7 +11,13 @@ import android.widget.ArrayAdapter
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
+import com.example.finora.data.model.Transaction
+import com.example.finora.data.remote.FirebaseManager
+import com.example.finora.data.repository.TransactionRepositoryImpl
 import com.example.finora.databinding.FragmentAddTransactionBinding
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -22,6 +28,25 @@ class AddTransactionFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val calendar = Calendar.getInstance()
+    private val transactionRepository by lazy {
+        TransactionRepositoryImpl()
+    }
+
+    private var transactionId: String? = null
+    private var originalCreatedAt: Long = System.currentTimeMillis()
+
+    private val categories = listOf(
+        "Food",
+        "Transport",
+        "Shopping",
+        "Bills",
+        "Education",
+        "Health",
+        "Entertainment",
+        "Salary",
+        "Freelance",
+        "Other"
+    )
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -33,7 +58,6 @@ class AddTransactionFragment : Fragment() {
             container,
             false
         )
-
         return binding.root
     }
 
@@ -41,21 +65,32 @@ class AddTransactionFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupCategories()
-        updateDate()
 
-        val selectedType = arguments?.getString(
-            "transactionType",
-            "Expense"
-        )
+        transactionId = arguments?.getString("transactionId")
 
-        binding.incomeRadio.isChecked = selectedType == "Income"
-        binding.expenseRadio.isChecked = selectedType != "Income"
+        if (transactionId != null) {
+            loadTransactionForEditing()
+        } else {
+            updateDate()
+
+            val selectedType = arguments?.getString(
+                "transactionType",
+                "Expense"
+            )
+
+            binding.incomeRadio.isChecked = selectedType == "Income"
+            binding.expenseRadio.isChecked = selectedType != "Income"
+        }
 
         binding.dateInput.setOnClickListener {
             DatePickerDialog(
                 requireContext(),
                 { _, year, month, day ->
                     calendar.set(year, month, day)
+                    calendar.set(Calendar.HOUR_OF_DAY, 0)
+                    calendar.set(Calendar.MINUTE, 0)
+                    calendar.set(Calendar.SECOND, 0)
+                    calendar.set(Calendar.MILLISECOND, 0)
                     updateDate()
                 },
                 calendar.get(Calendar.YEAR),
@@ -65,51 +100,155 @@ class AddTransactionFragment : Fragment() {
         }
 
         binding.saveButton.setOnClickListener {
+            saveTransaction()
+        }
+    }
 
-            val amountText = binding.amountInput.text.toString().trim()
-            val note = binding.noteInput.text.toString().trim()
+    private fun loadTransactionForEditing() {
+        val args = arguments ?: return
 
-            val amount = amountText.toDoubleOrNull()
+        val amount = args.getDouble("transactionAmount", 0.0)
+        val category = args.getString("transactionCategory", "Other")
+        val type = args.getString("transactionType", "Expense")
+        val note = args.getString("transactionNote", "")
+        val date = args.getLong(
+            "transactionDate",
+            System.currentTimeMillis()
+        )
 
-            if (amount == null || amount <= 0) {
-                binding.amountInput.error = "Enter a valid amount"
-                return@setOnClickListener
-            }
+        originalCreatedAt = args.getLong(
+            "transactionCreatedAt",
+            System.currentTimeMillis()
+        )
 
-            val type = if (binding.expenseRadio.isChecked) {
-                "Expense"
-            } else {
-                "Income"
-            }
+        binding.amountInput.setText(
+            if (amount == 0.0) "" else amount.toString()
+        )
 
-            val category = binding.categorySpinner.selectedItem.toString()
+        binding.noteInput.setText(note)
 
+        binding.incomeRadio.isChecked = type == "Income"
+        binding.expenseRadio.isChecked = type != "Income"
+
+        val categoryPosition = categories.indexOf(category)
+        if (categoryPosition >= 0) {
+            binding.categorySpinner.setSelection(categoryPosition)
+        }
+
+        calendar.timeInMillis = date
+        updateDate()
+
+        binding.saveButton.text = "Update Transaction"
+    }
+
+    private fun saveTransaction() {
+        val amountText = binding.amountInput.text.toString().trim()
+        val note = binding.noteInput.text.toString().trim()
+        val amount = amountText.toDoubleOrNull()
+
+        if (amount == null || amount <= 0) {
+            binding.amountInput.error = "Enter a valid amount"
+            return
+        }
+
+        val currentUser = FirebaseManager.auth.currentUser
+
+        if (currentUser == null) {
             Toast.makeText(
                 requireContext(),
-                "$type details entered. Firebase saving will be connected later.",
+                "Please login first.",
                 Toast.LENGTH_LONG
             ).show()
+            return
+        }
 
-            binding.amountInput.text?.clear()
-            binding.noteInput.text?.clear()
+        val type = if (binding.incomeRadio.isChecked) {
+            "Income"
+        } else {
+            "Expense"
+        }
+
+        val category = binding.categorySpinner.selectedItem.toString()
+
+        val transaction = Transaction(
+            id = transactionId ?: "",
+            userId = currentUser.uid,
+            title = note.ifBlank { category },
+            amount = amount,
+            category = category,
+            type = type,
+            note = note,
+            date = calendar.timeInMillis,
+            createdAt = if (transactionId != null) {
+                originalCreatedAt
+            } else {
+                System.currentTimeMillis()
+            }
+        )
+
+        binding.saveButton.isEnabled = false
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val result = if (transactionId != null) {
+                    transactionRepository.updateTransaction(
+                        currentUser.uid,
+                        transaction
+                    )
+                } else {
+                    transactionRepository.addTransaction(transaction)
+                }
+
+                result.onSuccess {
+                    if (!isAdded) return@onSuccess
+
+                    val message = if (transactionId != null) {
+                        "Transaction updated successfully!"
+                    } else {
+                        "$type saved successfully!"
+                    }
+
+                    Toast.makeText(
+                        requireContext(),
+                        message,
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    if (transactionId != null) {
+                        findNavController().navigateUp()
+                    } else {
+                        binding.amountInput.text?.clear()
+                        binding.noteInput.text?.clear()
+                    }
+                }
+
+                result.onFailure { error ->
+                    if (isAdded) {
+                        Toast.makeText(
+                            requireContext(),
+                            "Operation failed: ${error.localizedMessage}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+            } catch (e: Exception) {
+                if (isAdded) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Error: ${e.localizedMessage}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            } finally {
+                if (_binding != null) {
+                    binding.saveButton.isEnabled = true
+                }
+            }
         }
     }
 
     private fun setupCategories() {
-
-        val categories = listOf(
-            "Food",
-            "Transport",
-            "Shopping",
-            "Bills",
-            "Education",
-            "Health",
-            "Entertainment",
-            "Salary",
-            "Freelance",
-            "Other"
-        )
-
         val adapter = object : ArrayAdapter<String>(
             requireContext(),
             android.R.layout.simple_spinner_item,
@@ -121,7 +260,6 @@ class AddTransactionFragment : Fragment() {
                 convertView: View?,
                 parent: ViewGroup
             ): View {
-
                 val textView = super.getView(
                     position,
                     convertView,
@@ -139,7 +277,6 @@ class AddTransactionFragment : Fragment() {
                 convertView: View?,
                 parent: ViewGroup
             ): View {
-
                 val textView = super.getDropDownView(
                     position,
                     convertView,
@@ -152,7 +289,9 @@ class AddTransactionFragment : Fragment() {
                     Color.parseColor("#172438")
                 )
 
-                val padding = (12 * resources.displayMetrics.density).toInt()
+                val padding = (
+                        12 * resources.displayMetrics.density
+                        ).toInt()
 
                 textView.setPadding(
                     padding,
@@ -173,13 +312,12 @@ class AddTransactionFragment : Fragment() {
     }
 
     private fun updateDate() {
-
         val formatter = SimpleDateFormat(
             "dd MMM yyyy",
             Locale.getDefault()
         )
 
-        binding.dateInput.setText(formatter.format(calendar.time))
+        binding.dateInput.text = formatter.format(calendar.time)
     }
 
     override fun onDestroyView() {

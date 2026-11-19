@@ -1,39 +1,37 @@
 
 package com.example.finora
 
+import android.app.AlertDialog
+import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import com.example.finora.data.model.Transaction
+import com.example.finora.data.repository.TransactionRepositoryImpl
 import com.example.finora.databinding.FragmentTransactionsBinding
 import com.example.finora.databinding.ItemTransactionBinding
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 class TransactionsFragment : Fragment() {
 
     private var _binding: FragmentTransactionsBinding? = null
     private val binding get() = _binding!!
 
-    private data class Transaction(
-        val title: String,
-        val date: String,
-        val amount: Int,
-        val type: String
-    )
+    private val repository = TransactionRepositoryImpl()
 
-    private val sampleTransactions = listOf(
-        Transaction("Food & Dining", "Today • 02:30 PM", 2500, "Expense"),
-        Transaction("Monthly Salary", "Today • 10:00 AM", 100000, "Income"),
-        Transaction("Transport", "Yesterday • 05:15 PM", 800, "Expense"),
-        Transaction("Freelance Work", "Yesterday • 11:30 AM", 15000, "Income"),
-        Transaction("Shopping", "10 Nov • 04:20 PM", 3500, "Expense"),
-        Transaction("Electricity Bill", "09 Nov • 01:00 PM", 4200, "Expense")
-    )
-
+    private var allTransactions: List<Transaction> = emptyList()
     private var selectedFilter = "All"
 
     override fun onCreateView(
@@ -46,7 +44,6 @@ class TransactionsFragment : Fragment() {
             container,
             false
         )
-
         return binding.root
     }
 
@@ -71,7 +68,6 @@ class TransactionsFragment : Fragment() {
 
         binding.etSearchTransactions.addTextChangedListener(
             object : TextWatcher {
-
                 override fun beforeTextChanged(
                     s: CharSequence?,
                     start: Int,
@@ -93,7 +89,37 @@ class TransactionsFragment : Fragment() {
         )
 
         updateFilterStyles()
-        updateTransactions()
+        loadTransactions()
+    }
+
+    private fun loadTransactions() {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+
+        if (userId == null) {
+            Toast.makeText(
+                requireContext(),
+                "Please login to view transactions",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                repository.getTransactions(userId).collect { transactions ->
+                    allTransactions = transactions
+                    updateTransactions()
+                }
+            } catch (e: Exception) {
+                if (isAdded) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Unable to load transactions: ${e.localizedMessage}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
     }
 
     private fun selectFilter(filter: String) {
@@ -103,7 +129,6 @@ class TransactionsFragment : Fragment() {
     }
 
     private fun updateFilterStyles() {
-
         val activeBackground = R.drawable.bg_balance_card
         val inactiveBackground = R.drawable.bg_action_card
 
@@ -120,44 +145,48 @@ class TransactionsFragment : Fragment() {
         )
 
         binding.filterAll.setTextColor(
-            ContextCompat.getColor(
-                requireContext(),
-                if (selectedFilter == "All") android.R.color.white
-                else R.color.white
+            Color.parseColor(
+                if (selectedFilter == "All") "#FFFFFF" else "#8190AA"
             )
         )
 
         binding.filterIncome.setTextColor(
-            android.graphics.Color.parseColor(
+            Color.parseColor(
                 if (selectedFilter == "Income") "#FFFFFF" else "#36D6A5"
             )
         )
 
         binding.filterExpense.setTextColor(
-            android.graphics.Color.parseColor(
+            Color.parseColor(
                 if (selectedFilter == "Expense") "#FFFFFF" else "#FF7B85"
             )
         )
     }
 
     private fun updateTransactions() {
-
         val query = binding.etSearchTransactions.text
             .toString()
             .trim()
-            .lowercase()
+            .lowercase(Locale.getDefault())
 
-        val filteredTransactions = sampleTransactions.filter { transaction ->
+        val filteredTransactions = allTransactions.filter { transaction ->
 
             val matchesFilter =
                 selectedFilter == "All" || transaction.type == selectedFilter
 
-            val matchesSearch =
-                transaction.title.lowercase().contains(query) ||
-                        transaction.date.lowercase().contains(query) ||
-                        transaction.type.lowercase().contains(query)
+            val title = transaction.title.ifBlank {
+                transaction.category
+            }
 
-            matchesFilter && matchesSearch
+            val searchableText = listOf(
+                title,
+                transaction.category,
+                transaction.note,
+                transaction.type,
+                formatDate(transaction.date)
+            ).joinToString(" ").lowercase(Locale.getDefault())
+
+            matchesFilter && searchableText.contains(query)
         }
 
         binding.transactionListContainer.removeAllViews()
@@ -180,29 +209,157 @@ class TransactionsFragment : Fragment() {
                     false
                 )
 
-                itemBinding.tvTransactionTitle.text = transaction.title
-                itemBinding.tvTransactionDate.text = transaction.date
+                val title = transaction.title.ifBlank {
+                    transaction.category.ifBlank { "Transaction" }
+                }
+
+                itemBinding.tvTransactionTitle.text = title
+                itemBinding.tvTransactionDate.text =
+                    formatDate(transaction.date)
 
                 val amountText = String.format(
-                    "%,d",
+                    Locale.US,
+                    "%,.0f",
                     transaction.amount
                 )
 
                 if (transaction.type == "Income") {
-                    itemBinding.tvTransactionAmount.text = "+ Rs. $amountText"
+                    itemBinding.tvTransactionAmount.text =
+                        "+ Rs. $amountText"
+
                     itemBinding.tvTransactionAmount.setTextColor(
-                        android.graphics.Color.parseColor("#36D6A5")
+                        Color.parseColor("#36D6A5")
                     )
                 } else {
-                    itemBinding.tvTransactionAmount.text = "- Rs. $amountText"
+                    itemBinding.tvTransactionAmount.text =
+                        "- Rs. $amountText"
+
                     itemBinding.tvTransactionAmount.setTextColor(
-                        android.graphics.Color.parseColor("#FF7B85")
+                        Color.parseColor("#FF7B85")
                     )
+                }
+
+                itemBinding.root.setOnClickListener {
+                    openEditScreen(transaction)
+                }
+
+                itemBinding.root.setOnLongClickListener {
+                    showDeleteConfirmation(transaction)
+                    true
                 }
 
                 binding.transactionListContainer.addView(itemBinding.root)
             }
         }
+    }
+
+    private fun openEditScreen(transaction: Transaction) {
+        val args = Bundle().apply {
+            putString("transactionId", transaction.id)
+            putDouble("transactionAmount", transaction.amount)
+            putString("transactionCategory", transaction.category)
+            putString("transactionType", transaction.type)
+            putString("transactionNote", transaction.note)
+            putLong("transactionDate", transaction.date)
+            putLong("transactionCreatedAt", transaction.createdAt)
+        }
+
+        findNavController().navigate(
+            R.id.addTransactionFragment,
+            args
+        )
+    }
+
+    private fun showDeleteConfirmation(transaction: Transaction) {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Delete Transaction")
+            .setMessage(
+                "Are you sure you want to permanently delete this transaction?"
+            )
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Delete") { _, _ ->
+                deleteTransaction(transaction)
+            }
+            .show()
+    }
+
+    private fun deleteTransaction(transaction: Transaction) {
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
+
+        if (userId == null) {
+            Toast.makeText(
+                requireContext(),
+                "Please login first",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val result = repository.deleteTransaction(
+                    userId,
+                    transaction.id
+                )
+
+                result.onSuccess {
+                    if (isAdded) {
+                        Toast.makeText(
+                            requireContext(),
+                            "Transaction deleted successfully",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+
+                result.onFailure { error ->
+                    if (isAdded) {
+                        Toast.makeText(
+                            requireContext(),
+                            "Delete failed: ${error.localizedMessage}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+            } catch (e: Exception) {
+                if (isAdded) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Error: ${e.localizedMessage}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+    }
+
+    private fun formatDate(timestamp: Long): String {
+        val transactionDate = Calendar.getInstance().apply {
+            timeInMillis = timestamp
+        }
+
+        val today = Calendar.getInstance()
+
+        val yesterday = Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_YEAR, -1)
+        }
+
+        val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
+        val dateFormat = SimpleDateFormat("dd MMM", Locale.getDefault())
+
+        val time = timeFormat.format(Date(timestamp))
+
+        return when {
+            isSameDay(transactionDate, today) -> "Today • $time"
+            isSameDay(transactionDate, yesterday) -> "Yesterday • $time"
+            else -> "${dateFormat.format(Date(timestamp))} • $time"
+        }
+    }
+
+    private fun isSameDay(first: Calendar, second: Calendar): Boolean {
+        return first.get(Calendar.YEAR) == second.get(Calendar.YEAR) &&
+                first.get(Calendar.DAY_OF_YEAR) == second.get(Calendar.DAY_OF_YEAR)
     }
 
     override fun onDestroyView() {

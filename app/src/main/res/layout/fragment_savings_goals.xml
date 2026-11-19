@@ -52,7 +52,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Rs. 45,000"
+                android:text="Rs. 0"
                 android:textColor="#FFFFFF"
                 android:textSize="30sp"
                 android:textStyle="bold" />
@@ -96,7 +96,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
-                    android:text="3"
+                    android:text="0"
                     android:textColor="#FFFFFF"
                     android:textSize="23sp"
                     android:textStyle="bold" />
@@ -124,7 +124,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
-                    android:text="Rs. 135,000"
+                    android:text="Rs. 0"
                     android:textColor="#FFFFFF"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -133,7 +133,7 @@
 
         </LinearLayout>
 
-        <!-- Section Heading -->
+        <!-- Goals Heading -->
 
         <TextView
             android:layout_width="match_parent"
@@ -144,153 +144,25 @@
             android:textSize="19sp"
             android:textStyle="bold" />
 
-        <!-- Laptop Goal -->
+        <!-- Dynamic Goals Container -->
 
         <LinearLayout
+            android:id="@+id/goalsContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            android:background="@drawable/bg_surface_card"
-            android:orientation="vertical"
-            android:padding="17dp">
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tvLaptopGoalTitle"
+                android:id="@+id/tvNoGoals"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="💻  New Laptop"
-                android:textColor="#FFFFFF"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvLaptopGoalAmount"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Rs. 25,000 saved of Rs. 100,000"
-                android:textColor="#AAB6C8"
-                android:textSize="13sp" />
-
-            <ProgressBar
-                android:id="@+id/progressLaptopGoal"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="9dp"
-                android:layout_marginTop="12dp"
-                android:max="100"
-                android:progress="25"
-                android:progressTint="#22C58B"
-                android:progressBackgroundTint="#344154" />
-
-            <TextView
-                android:id="@+id/tvLaptopGoalProgress"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:text="25% completed  •  Rs. 75,000 remaining"
-                android:textColor="#22C58B"
-                android:textSize="12sp" />
-
-        </LinearLayout>
-
-        <!-- Emergency Fund Goal -->
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="13dp"
-            android:background="@drawable/bg_surface_card"
-            android:orientation="vertical"
-            android:padding="17dp">
-
-            <TextView
-                android:id="@+id/tvEmergencyGoalTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="🛡  Emergency Fund"
-                android:textColor="#FFFFFF"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvEmergencyGoalAmount"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Rs. 15,000 saved of Rs. 50,000"
-                android:textColor="#AAB6C8"
-                android:textSize="13sp" />
-
-            <ProgressBar
-                android:id="@+id/progressEmergencyGoal"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="9dp"
-                android:layout_marginTop="12dp"
-                android:max="100"
-                android:progress="30"
-                android:progressTint="#22C58B"
-                android:progressBackgroundTint="#344154" />
-
-            <TextView
-                android:id="@+id/tvEmergencyGoalProgress"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:text="30% completed  •  Rs. 35,000 remaining"
-                android:textColor="#22C58B"
-                android:textSize="12sp" />
-
-        </LinearLayout>
-
-        <!-- Trip Goal -->
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="13dp"
-            android:background="@drawable/bg_surface_card"
-            android:orientation="vertical"
-            android:padding="17dp">
-
-            <TextView
-                android:id="@+id/tvTripGoalTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="✈  Trip Fund"
-                android:textColor="#FFFFFF"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvTripGoalAmount"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Rs. 5,000 saved of Rs. 30,000"
-                android:textColor="#AAB6C8"
-                android:textSize="13sp" />
-
-            <ProgressBar
-                android:id="@+id/progressTripGoal"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="9dp"
-                android:layout_marginTop="12dp"
-                android:max="100"
-                android:progress="17"
-                android:progressTint="#22C58B"
-                android:progressBackgroundTint="#344154" />
-
-            <TextView
-                android:id="@+id/tvTripGoalProgress"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:text="17% completed  •  Rs. 25,000 remaining"
-                android:textColor="#22C58B"
-                android:textSize="12sp" />
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_surface_card"
+                android:gravity="center"
+                android:padding="24dp"
+                android:text="No savings goals yet. Create your first goal!"
+                android:textColor="#9AA8BD"
+                android:textSize="14sp" />
 
         </LinearLayout>
 

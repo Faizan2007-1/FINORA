@@ -1,3 +1,4 @@
+
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -38,7 +39,6 @@
             android:textColor="#8190AA"
             android:textSize="13sp" />
 
-        <!-- Monthly Budget Summary -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -56,35 +56,37 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvBudgetAmount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Rs. 60,000"
+                android:text="Rs. 0"
                 android:textColor="#FFFFFF"
                 android:textSize="30sp"
                 android:textStyle="bold" />
 
             <ProgressBar
+                android:id="@+id/progressMonthlyBudget"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
                 android:layout_height="8dp"
                 android:layout_marginTop="18dp"
                 android:max="100"
-                android:progress="64"
+                android:progress="0"
                 android:progressTint="#FFFFFF"
                 android:progressBackgroundTint="#527E79" />
 
             <TextView
+                android:id="@+id/tvBudgetUsage"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="64% of your monthly budget used"
+                android:text="0% of your monthly budget used"
                 android:textColor="#E0F5EF"
                 android:textSize="12sp" />
 
         </LinearLayout>
 
-        <!-- Spent and Remaining -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -109,10 +111,11 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvBudgetSpent"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Rs. 38,500"
+                    android:text="Rs. 0"
                     android:textColor="#FF8992"
                     android:textSize="19sp"
                     android:textStyle="bold" />
@@ -137,10 +140,11 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvBudgetRemaining"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Rs. 21,500"
+                    android:text="Rs. 0"
                     android:textColor="#36D6A5"
                     android:textSize="19sp"
                     android:textStyle="bold" />
@@ -149,12 +153,63 @@
 
         </LinearLayout>
 
-        <!-- Category Budgets -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_surface_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Set Monthly Budget"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/etMonthlyBudget"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_surface_card"
+                android:hint="Enter amount in Rs."
+                android:inputType="numberDecimal"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#8190AA"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnSaveBudget"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="#36D6A5"
+                android:text="Save Monthly Budget"
+                android:textAllCaps="false"
+                android:textColor="#0B1220"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvBudgetMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text=""
+                android:textColor="#36D6A5"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="30dp"
-            android:text="Category Budgets"
+            android:text="Category Spending"
             android:textColor="#FFFFFF"
             android:textSize="19sp"
             android:textStyle="bold" />
@@ -163,224 +218,59 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Your spending by category"
+            android:text="Your spending by category this month"
             android:textColor="#8190AA"
             android:textSize="12sp" />
 
-        <!-- Food -->
         <LinearLayout
+            android:id="@+id/categoryBudgetContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:layout_marginBottom="12dp"
             android:background="@drawable/bg_surface_card"
             android:orientation="vertical"
             android:padding="16dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Food &amp; Dining"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="63%"
-                    android:textColor="#36D6A5"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Rs. 12,500 spent  /  Rs. 20,000"
-                android:textColor="#8190AA"
-                android:textSize="12sp" />
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
+                android:id="@+id/tvNoBudgetCategories"
                 android:layout_width="match_parent"
-                android:layout_height="7dp"
-                android:layout_marginTop="12dp"
-                android:max="100"
-                android:progress="63"
-                android:progressTint="#36D6A5"
-                android:progressBackgroundTint="#263750" />
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="20dp"
+                android:text="No expenses recorded this month."
+                android:textColor="#8190AA"
+                android:textSize="13sp" />
 
         </LinearLayout>
 
-        <!-- Transport -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_surface_card"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Transport"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="85%"
-                    android:textColor="#FFB45C"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Rs. 8,500 spent  /  Rs. 10,000"
-                android:textColor="#8190AA"
-                android:textSize="12sp" />
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="7dp"
-                android:layout_marginTop="12dp"
-                android:max="100"
-                android:progress="85"
-                android:progressTint="#FFB45C"
-                android:progressBackgroundTint="#263750" />
-
-        </LinearLayout>
-
-        <!-- Shopping -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_surface_card"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Shopping"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="63%"
-                    android:textColor="#36D6A5"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Rs. 7,500 spent  /  Rs. 12,000"
-                android:textColor="#8190AA"
-                android:textSize="12sp" />
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="7dp"
-                android:layout_marginTop="12dp"
-                android:max="100"
-                android:progress="63"
-                android:progressTint="#36D6A5"
-                android:progressBackgroundTint="#263750" />
-
-        </LinearLayout>
-
-        <!-- Bills -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="8dp"
             android:layout_marginBottom="24dp"
             android:background="@drawable/bg_surface_card"
             android:orientation="vertical"
             android:padding="16dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Bills &amp; Utilities"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="83%"
-                    android:textColor="#FFB45C"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
             <TextView
+                android:id="@+id/tvBudgetInsightTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Rs. 10,000 spent  /  Rs. 12,000"
-                android:textColor="#8190AA"
-                android:textSize="12sp" />
+                android:text="✦ Budget Insight"
+                android:textColor="#36D6A5"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
-            <ProgressBar
-                style="?android:attr/progressBarStyleHorizontal"
+            <TextView
+                android:id="@+id/tvBudgetInsight"
                 android:layout_width="match_parent"
-                android:layout_height="7dp"
-                android:layout_marginTop="12dp"
-                android:max="100"
-                android:progress="83"
-                android:progressTint="#FFB45C"
-                android:progressBackgroundTint="#263750" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Set a monthly budget to start tracking your spending."
+                android:textColor="#B5C1D3"
+                android:textSize="13sp"
+                android:lineSpacingExtra="3dp" />
 
         </LinearLayout>
 

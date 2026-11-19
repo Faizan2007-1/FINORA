@@ -40,6 +40,7 @@
             android:textSize="13sp" />
 
         <!-- Monthly Overview -->
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -70,6 +71,7 @@
         </LinearLayout>
 
         <!-- Income and Expenses -->
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -153,6 +155,7 @@
         </LinearLayout>
 
         <!-- Net Savings -->
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -202,6 +205,7 @@
         </LinearLayout>
 
         <!-- Income vs Expenses -->
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -293,7 +297,77 @@
 
         </LinearLayout>
 
-        <!-- Dynamic Expense Breakdown -->
+        <!-- AI Budget Prediction -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_action_card"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="AI POWERED ANALYSIS"
+                android:textColor="#36D6A5"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Next Month Budget Prediction"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvPredictionAmount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Rs. --"
+                android:textColor="#36D6A5"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvPredictionLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="Predicted monthly expenses"
+                android:textColor="#D0F5E9"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvPredictionTrend"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:text="Analyzing your spending history..."
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:lineSpacingExtra="4dp" />
+
+            <TextView
+                android:id="@+id/tvPredictionInsight"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Your personalized budget recommendation will appear here."
+                android:textColor="#AAB6C8"
+                android:textSize="12sp"
+                android:lineSpacingExtra="4dp" />
+
+        </LinearLayout>
+
+        <!-- Expense Breakdown -->
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -339,6 +413,7 @@
         </LinearLayout>
 
         <!-- Financial Insight -->
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

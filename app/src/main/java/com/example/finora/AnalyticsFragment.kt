@@ -32,17 +32,12 @@ class AnalyticsFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val repository = TransactionRepositoryImpl()
-    private val auth = FirebaseAuth.getInstance()
-
     private val currencyFormat = NumberFormat.getNumberInstance(Locale.US)
 
-    private val categoryColors = listOf(
-        Color.rgb(54, 214, 165),
-        Color.rgb(93, 169, 255),
-        Color.rgb(178, 138, 255),
-        Color.rgb(255, 184, 107),
-        Color.rgb(255, 123, 133),
-        Color.rgb(80, 200, 190)
+    private data class MonthlyExpense(
+        val year: Int,
+        val month: Int,
+        val amount: Double
     )
 
     override fun onCreateView(
@@ -55,29 +50,16 @@ class AnalyticsFragment : Fragment() {
             container,
             false
         )
-
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        showSelectedMonth()
-        observeTransactions()
-    }
-
-    private fun showSelectedMonth() {
-        val monthFormat = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
-        binding.tvSelectedMonth.text = monthFormat.format(Date())
-    }
-
-    private fun observeTransactions() {
-        val userId = auth.currentUser?.uid
+        val userId = FirebaseAuth.getInstance().currentUser?.uid
 
         if (userId == null) {
             showEmptyAnalytics()
-            binding.tvFinancialInsight.text =
-                "Please log in to view your financial analytics."
             return
         }
 
@@ -85,16 +67,10 @@ class AnalyticsFragment : Fragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 repository.getTransactions(userId)
                     .catch {
-                        if (_binding != null) {
-                            showEmptyAnalytics()
-                            binding.tvFinancialInsight.text =
-                                "Unable to load analytics. Please try again."
-                        }
+                        showEmptyAnalytics()
                     }
                     .collect { transactions ->
-                        if (_binding != null) {
-                            calculateAnalytics(transactions)
-                        }
+                        calculateAnalytics(transactions)
                     }
             }
         }
@@ -103,7 +79,6 @@ class AnalyticsFragment : Fragment() {
     private fun calculateAnalytics(transactions: List<Transaction>) {
 
         val calendar = Calendar.getInstance()
-
         val currentMonth = calendar.get(Calendar.MONTH)
         val currentYear = calendar.get(Calendar.YEAR)
 
@@ -117,44 +92,27 @@ class AnalyticsFragment : Fragment() {
         }
 
         val income = monthlyTransactions
-            .filter { it.type.equals("Income", ignoreCase = true) }
+            .filter { it.type.equals("income", ignoreCase = true) }
             .sumOf { it.amount }
 
         val expenses = monthlyTransactions
-            .filter { it.type.equals("Expense", ignoreCase = true) }
+            .filter { it.type.equals("expense", ignoreCase = true) }
             .sumOf { it.amount }
 
         val savings = income - expenses
 
-        val savingsPercentage = if (income > 0) {
-            (savings / income * 100).toInt()
-        } else {
-            0
-        }
-
-        val expensePercentage = if (income > 0) {
-            (expenses / income * 100).toInt()
-        } else {
-            0
-        }
-
-        val totalForComparison = income + expenses
-
-        val incomeBar = if (totalForComparison > 0) {
-            (income / totalForComparison * 100).toInt()
-        } else {
-            0
-        }
-
-        val expenseBar = if (totalForComparison > 0) {
-            (expenses / totalForComparison * 100).toInt()
-        } else {
-            0
-        }
+        binding.tvSelectedMonth.text =
+            SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date())
 
         binding.tvTotalIncome.text = formatCurrency(income)
         binding.tvTotalExpenses.text = formatCurrency(expenses)
         binding.tvNetSavings.text = formatCurrency(savings)
+
+        val savingsPercentage = if (income > 0) {
+            ((savings / income) * 100).toInt()
+        } else {
+            0
+        }
 
         binding.tvSavingsPercentage.text =
             "$savingsPercentage% of your income retained"
@@ -162,62 +120,79 @@ class AnalyticsFragment : Fragment() {
         binding.progressSavings.progress =
             savingsPercentage.coerceIn(0, 100)
 
-        binding.progressIncome.progress =
-            incomeBar.coerceIn(0, 100)
+        val total = income + expenses
 
-        binding.progressExpenses.progress =
-            expenseBar.coerceIn(0, 100)
+        val incomePercentage = if (total > 0) {
+            ((income / total) * 100).toInt()
+        } else {
+            0
+        }
+
+        val expensePercentage = if (total > 0) {
+            ((expenses / total) * 100).toInt()
+        } else {
+            0
+        }
+
+        binding.progressIncome.progress = incomePercentage
+        binding.progressExpenses.progress = expensePercentage
 
         binding.tvExpenseRatio.text =
-            "You spent $expensePercentage% of your total income."
+            if (total > 0) {
+                "Income: $incomePercentage%  •  Expenses: $expensePercentage%"
+            } else {
+                "No income or expenses recorded this month"
+            }
 
         showCategoryBreakdown(monthlyTransactions)
-        showFinancialInsight(income, expenses, savings, savingsPercentage)
+        showFinancialInsight(income, expenses, savings)
+        showBudgetPrediction(transactions)
     }
 
     private fun showCategoryBreakdown(transactions: List<Transaction>) {
 
-        val expenseTransactions = transactions.filter {
-            it.type.equals("Expense", ignoreCase = true)
-        }
+        binding.categoryBreakdownContainer.removeAllViews()
 
-        val categoryTotals = expenseTransactions
-            .groupBy {
-                it.category.ifBlank { "Other" }
-            }
-            .mapValues { (_, items) ->
-                items.sumOf { it.amount }
+        val categoryExpenses = transactions
+            .filter { it.type.equals("expense", ignoreCase = true) }
+            .groupBy { it.category.ifBlank { "Other" } }
+            .mapValues { entry ->
+                entry.value.sumOf { it.amount }
             }
             .toList()
             .sortedByDescending { it.second }
 
-        val totalExpenses = expenseTransactions.sumOf { it.amount }
-
-        binding.categoryBreakdownContainer.removeAllViews()
-
-        if (categoryTotals.isEmpty() || totalExpenses <= 0) {
+        if (categoryExpenses.isEmpty()) {
             binding.tvNoCategoryData.visibility = View.VISIBLE
             return
         }
 
         binding.tvNoCategoryData.visibility = View.GONE
 
-        categoryTotals.forEachIndexed { index, (category, amount) ->
+        val totalExpenses = categoryExpenses.sumOf { it.second }
 
-            val percentage = (amount / totalExpenses * 100).toInt()
-            val color = categoryColors[index % categoryColors.size]
+        categoryExpenses.forEach { (category, amount) ->
+
+            val percentage = if (totalExpenses > 0) {
+                ((amount / totalExpenses) * 100).toInt()
+            } else {
+                0
+            }
 
             val row = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, dpToPx(8), 0, dpToPx(8))
+            }
+
+            val heading = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
 
             val categoryText = TextView(requireContext()).apply {
                 text = category
-                setTextColor(color)
-                textSize = 13f
-                setTypeface(null, android.graphics.Typeface.BOLD)
-                maxLines = 1
+                textSize = 14f
+                setTextColor(Color.WHITE)
                 layoutParams = LinearLayout.LayoutParams(
                     0,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -226,98 +201,216 @@ class AnalyticsFragment : Fragment() {
             }
 
             val amountText = TextView(requireContext()).apply {
-                text = "${formatCurrency(amount)}  ($percentage%)"
-                setTextColor(Color.WHITE)
-                textSize = 12f
-                gravity = Gravity.END
+                text = "${formatCurrency(amount)} ($percentage%)"
+                textSize = 13f
+                setTextColor(Color.parseColor("#36D6A5"))
             }
 
-            row.addView(categoryText)
-            row.addView(amountText)
+            heading.addView(categoryText)
+            heading.addView(amountText)
 
-            val progressBar = ProgressBar(
+            val progress = ProgressBar(
                 requireContext(),
                 null,
                 android.R.attr.progressBarStyleHorizontal
             ).apply {
                 max = 100
-                progress = percentage.coerceIn(0, 100)
+                this.progress = percentage
                 progressTintList =
-                    android.content.res.ColorStateList.valueOf(color)
+                    android.content.res.ColorStateList.valueOf(
+                        Color.parseColor("#36D6A5")
+                    )
                 progressBackgroundTintList =
                     android.content.res.ColorStateList.valueOf(
-                        Color.rgb(38, 55, 80)
+                        Color.parseColor("#263244")
                     )
-
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     dpToPx(7)
                 ).apply {
-                    topMargin = dpToPx(9)
+                    topMargin = dpToPx(8)
                 }
             }
 
-            val itemContainer = LinearLayout(requireContext()).apply {
-                orientation = LinearLayout.VERTICAL
-                addView(row)
-                addView(progressBar)
-            }
+            row.addView(heading)
+            row.addView(progress)
 
-            binding.categoryBreakdownContainer.addView(
-                itemContainer,
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    bottomMargin = dpToPx(18)
-                }
-            )
+            binding.categoryBreakdownContainer.addView(row)
         }
     }
 
     private fun showFinancialInsight(
         income: Double,
         expenses: Double,
-        savings: Double,
-        savingsPercentage: Int
+        savings: Double
     ) {
-        val insight = when {
-            income <= 0 && expenses <= 0 ->
-                "No transactions recorded this month. Start adding your income and expenses to see your financial performance."
 
-            income <= 0 ->
-                "You have recorded expenses but no income this month. Keep tracking your transactions to understand your spending."
+        val message = when {
+            income == 0.0 && expenses == 0.0 ->
+                "Start recording your income and expenses to receive financial insights."
 
-            savings < 0 ->
-                "Your expenses are higher than your income this month. Review your spending categories and try to reduce unnecessary expenses."
+            income == 0.0 ->
+                "You have recorded expenses but no income. Add your income to understand your financial position."
 
-            savingsPercentage >= 50 ->
-                "Excellent! You are retaining $savingsPercentage% of your income. Keep maintaining this healthy saving habit."
+            expenses > income ->
+                "Your expenses are higher than your income. Review unnecessary spending and adjust your budget."
 
-            savingsPercentage >= 20 ->
-                "Good progress! You are saving ${formatCurrency(savings)} this month. Continue monitoring your expenses to improve your savings."
+            savings > 0 ->
+                "Good progress! You saved ${formatCurrency(savings)} this month. Keep maintaining this spending discipline."
 
             else ->
-                "You are retaining only $savingsPercentage% of your income. Review your spending categories and look for opportunities to save more."
+                "Your income and expenses are equal. Try reducing expenses to build savings."
         }
 
-        binding.tvFinancialInsight.text = insight
+        binding.tvFinancialInsight.text = message
+    }
+
+    private fun showBudgetPrediction(transactions: List<Transaction>) {
+
+        val monthlyExpenses = mutableListOf<MonthlyExpense>()
+
+        for (offset in 1..3) {
+
+            val monthCalendar = Calendar.getInstance().apply {
+                set(Calendar.DAY_OF_MONTH, 1)
+                add(Calendar.MONTH, -offset)
+            }
+
+            val targetMonth = monthCalendar.get(Calendar.MONTH)
+            val targetYear = monthCalendar.get(Calendar.YEAR)
+
+            val amount = transactions
+                .filter { it.type.equals("expense", ignoreCase = true) }
+                .filter { transaction ->
+                    val transactionCalendar = Calendar.getInstance().apply {
+                        timeInMillis = transaction.date
+                    }
+
+                    transactionCalendar.get(Calendar.MONTH) == targetMonth &&
+                            transactionCalendar.get(Calendar.YEAR) == targetYear
+                }
+                .sumOf { it.amount }
+
+            monthlyExpenses.add(
+                MonthlyExpense(
+                    year = targetYear,
+                    month = targetMonth,
+                    amount = amount
+                )
+            )
+        }
+
+        monthlyExpenses.reverse()
+
+        val availableMonths = monthlyExpenses.filter {
+            it.amount > 0.0
+        }
+
+        if (availableMonths.size < 2) {
+            showPredictionUnavailable()
+            return
+        }
+
+        val weights = when (availableMonths.size) {
+            2 -> listOf(1.0, 2.0)
+            else -> listOf(1.0, 2.0, 3.0)
+        }
+
+        var weightedTotal = 0.0
+        var totalWeight = 0.0
+
+        availableMonths.forEachIndexed { index, month ->
+            weightedTotal += month.amount * weights[index]
+            totalWeight += weights[index]
+        }
+
+        val weightedAverage = weightedTotal / totalWeight
+
+        val firstExpense = availableMonths.first().amount
+        val lastExpense = availableMonths.last().amount
+
+        val trendPercentage = if (firstExpense > 0.0) {
+            ((lastExpense - firstExpense) / firstExpense) * 100.0
+        } else {
+            0.0
+        }
+
+        val limitedTrend = trendPercentage.coerceIn(-20.0, 20.0)
+
+        val predictedExpense =
+            (weightedAverage * (1 + limitedTrend / 100.0))
+                .coerceAtLeast(0.0)
+
+        val nextMonthCalendar = Calendar.getInstance().apply {
+            add(Calendar.MONTH, 1)
+        }
+
+        val nextMonthName = SimpleDateFormat(
+            "MMMM yyyy",
+            Locale.getDefault()
+        ).format(nextMonthCalendar.time)
+
+        binding.tvPredictionAmount.text =
+            formatCurrency(predictedExpense)
+
+        binding.tvPredictionLabel.text =
+            "Predicted expenses for $nextMonthName"
+
+        val trendMessage = when {
+            trendPercentage > 5 ->
+                "Your expenses are increasing. Consider reducing non-essential spending."
+
+            trendPercentage < -5 ->
+                "Your expenses are decreasing. Keep following your current spending habits."
+
+            else ->
+                "Your spending is relatively stable."
+        }
+
+        binding.tvPredictionTrend.text = trendMessage
+
+        binding.tvPredictionInsight.text =
+            "Estimate based on ${availableMonths.size} completed months of expense history. " +
+                    "The model gives more importance to recent spending and adjusts for the trend."
+    }
+
+    private fun showPredictionUnavailable() {
+
+        binding.tvPredictionAmount.text = "Rs. --"
+
+        binding.tvPredictionLabel.text =
+            "Predicted monthly expenses"
+
+        binding.tvPredictionTrend.text =
+            "More spending data needed"
+
+        binding.tvPredictionInsight.text =
+            "Record expenses for at least 2 completed months to generate a personalized prediction."
     }
 
     private fun showEmptyAnalytics() {
+
+        binding.tvSelectedMonth.text =
+            SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date())
+
         binding.tvTotalIncome.text = formatCurrency(0.0)
         binding.tvTotalExpenses.text = formatCurrency(0.0)
         binding.tvNetSavings.text = formatCurrency(0.0)
 
         binding.tvSavingsPercentage.text = "0% of your income retained"
-        binding.tvExpenseRatio.text = "You spent 0% of your total income."
-
         binding.progressSavings.progress = 0
         binding.progressIncome.progress = 0
         binding.progressExpenses.progress = 0
 
+        binding.tvExpenseRatio.text = "No financial data available"
+
         binding.categoryBreakdownContainer.removeAllViews()
         binding.tvNoCategoryData.visibility = View.VISIBLE
+
+        binding.tvFinancialInsight.text =
+            "Start adding transactions to see your financial insights."
+
+        showPredictionUnavailable()
     }
 
     private fun formatCurrency(amount: Double): String {

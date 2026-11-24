@@ -37,5 +37,10 @@ interface AuthRepository {
         photoUrl: String
     ): Result<Unit>
 
+    suspend fun deleteAccount(
+        password: String? = null,
+        googleIdToken: String? = null
+    ): Result<Unit>
+
     suspend fun logout()
 }

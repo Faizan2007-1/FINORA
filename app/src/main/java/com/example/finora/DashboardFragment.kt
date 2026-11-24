@@ -128,13 +128,11 @@ class DashboardFragment : Fragment() {
     }
 
     private fun observeTransactions() {
-
         val userId = FirebaseAuth.getInstance()
             .currentUser?.uid ?: return
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-
                 transactionRepository.getTransactions(userId).collect { transactions ->
                     updateDashboard(transactions)
                 }
@@ -214,7 +212,8 @@ class DashboardFragment : Fragment() {
                     timeInMillis = transaction.date
                 }
 
-                val dayIndex = (transactionCalendar.get(Calendar.DAY_OF_WEEK) + 5) % 7
+                val dayIndex =
+                    (transactionCalendar.get(Calendar.DAY_OF_WEEK) + 5) % 7
 
                 dailyExpenses[dayIndex] += transaction.amount
             }
@@ -295,6 +294,16 @@ class DashboardFragment : Fragment() {
                 setTypeface(null, android.graphics.Typeface.BOLD)
             }
 
+            val category = TextView(requireContext()).apply {
+                text = CategoryIconHelper.getCategoryDisplay(
+                    transaction.category
+                )
+
+                setTextColor(Color.parseColor("#36D6A5"))
+                textSize = 12f
+                setPadding(0, dp(4), 0, 0)
+            }
+
             val date = TextView(requireContext()).apply {
                 text = SimpleDateFormat(
                     "dd MMM yyyy · hh:mm a",
@@ -307,6 +316,7 @@ class DashboardFragment : Fragment() {
             }
 
             details.addView(title)
+            details.addView(category)
             details.addView(date)
 
             val isIncome = transaction.type.equals(

@@ -57,7 +57,6 @@ class ReportFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         loadMonthlyReport()
     }
 
@@ -73,7 +72,6 @@ class ReportFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-
                 repository.getTransactions(userId)
                     .catch {
                         binding.tvReportInsightTitle.text = "Unable to Load Report"
@@ -143,8 +141,8 @@ class ReportFragment : Fragment() {
         binding.reportCategoryContainer.removeAllViews()
 
         if (expenseTransactions.isEmpty()) {
-            binding.reportCategoryContainer.addView(binding.tvReportNoCategories)
             binding.tvReportNoCategories.visibility = View.VISIBLE
+            binding.reportCategoryContainer.addView(binding.tvReportNoCategories)
             return
         }
 
@@ -175,7 +173,7 @@ class ReportFragment : Fragment() {
             }
 
             val nameView = TextView(requireContext()).apply {
-                text = categoryName
+                text = CategoryIconHelper.getCategoryDisplay(categoryName)
                 setTextColor(Color.WHITE)
                 textSize = 13f
             }
@@ -189,7 +187,11 @@ class ReportFragment : Fragment() {
 
             categoryRow.addView(
                 nameView,
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                LinearLayout.LayoutParams(
+                    0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    1f
+                )
             )
 
             categoryRow.addView(
@@ -231,10 +233,12 @@ class ReportFragment : Fragment() {
 
             if (index != categoryTotals.lastIndex) {
                 val spacer = View(requireContext())
+
                 val spacerParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     dpToPx(20)
                 )
+
                 binding.reportCategoryContainer.addView(spacer, spacerParams)
             }
         }

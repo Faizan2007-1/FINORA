@@ -58,9 +58,16 @@ dependencies {
         "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2"
     )
 
-    implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
+    // Firebase
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
+
+    // Firebase AI Logic - Gemini Developer API
+    implementation("com.google.firebase:firebase-ai")
+
+    // Firebase App Check Debug Provider
+    implementation("com.google.firebase:firebase-appcheck-debug")
 
     // Google Sign-In using Credential Manager
     implementation("androidx.credentials:credentials:1.3.0")
@@ -70,6 +77,9 @@ dependencies {
     // Profile Picture
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("io.coil-kt:coil:2.7.0")
+
+    // Biometric Authentication
+    implementation("androidx.biometric:biometric:1.1.0")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

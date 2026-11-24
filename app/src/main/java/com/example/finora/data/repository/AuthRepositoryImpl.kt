@@ -4,13 +4,16 @@ package com.example.finora.data.repository
 import android.util.Base64
 import com.example.finora.data.model.UserProfile
 import com.example.finora.data.remote.FirebaseManager
+import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -40,7 +43,9 @@ class AuthRepositoryImpl(
             val firebaseUser = firebaseAuth.currentUser
 
             if (firebaseUser == null || !firebaseUser.isEmailVerified) {
+
                 trySend(null)
+
             } else {
 
                 usersCollection.document(firebaseUser.uid)
@@ -56,7 +61,8 @@ class AuthRepositoryImpl(
                                 firebaseUser.photoUrl?.toString().orEmpty()
 
                             val finalProfile =
-                                if (profile.photoUrl.isBlank() &&
+                                if (
+                                    profile.photoUrl.isBlank() &&
                                     googlePhoto.isNotBlank()
                                 ) {
                                     profile.copy(photoUrl = googlePhoto)
@@ -72,6 +78,7 @@ class AuthRepositoryImpl(
                             trySend(finalProfile)
 
                         } else {
+
                             trySend(null)
                         }
                     }
@@ -161,6 +168,7 @@ class AuthRepositoryImpl(
                 ?: throw Exception("Login failed.")
 
             if (!firebaseUser.isEmailVerified) {
+
                 auth.signOut()
 
                 throw IllegalArgumentException(
@@ -275,6 +283,7 @@ class AuthRepositoryImpl(
                 ?: throw Exception("Account not found.")
 
             if (firebaseUser.isEmailVerified) {
+
                 auth.signOut()
 
                 throw IllegalArgumentException(
@@ -289,7 +298,9 @@ class AuthRepositoryImpl(
             Result.success(Unit)
 
         } catch (e: Exception) {
+
             auth.signOut()
+
             Result.failure(e)
         }
     }
@@ -342,34 +353,35 @@ class AuthRepositoryImpl(
                 .post(requestBody)
                 .build()
 
-            val response = httpClient.newCall(request).execute()
+            withContext(Dispatchers.IO) {
 
-            response.use {
+                httpClient.newCall(request).execute().use { response ->
 
-                val responseText = it.body?.string().orEmpty()
+                    val responseText = response.body?.string().orEmpty()
 
-                if (!it.isSuccessful) {
-                    val errorMessage = try {
-                        JSONObject(responseText).optString(
-                            "error",
-                            "Photo upload failed."
-                        )
-                    } catch (e: Exception) {
-                        "Photo upload failed. Please try again."
+                    if (!response.isSuccessful) {
+
+                        val errorMessage = try {
+                            JSONObject(responseText).optString(
+                                "error",
+                                "Photo upload failed."
+                            )
+                        } catch (e: Exception) {
+                            "Photo upload failed. Please try again."
+                        }
+
+                        throw Exception(errorMessage)
                     }
 
-                    throw Exception(errorMessage)
+                    val responseJson = JSONObject(responseText)
+                    val photoUrl = responseJson.optString("photoUrl")
+
+                    if (photoUrl.isBlank()) {
+                        throw Exception("Photo URL was not received.")
+                    }
+
+                    Result.success(photoUrl)
                 }
-
-                val responseJson = JSONObject(responseText)
-
-                val photoUrl = responseJson.optString("photoUrl")
-
-                if (photoUrl.isBlank()) {
-                    throw Exception("Photo URL was not received.")
-                }
-
-                Result.success(photoUrl)
             }
 
         } catch (e: Exception) {
@@ -390,6 +402,169 @@ class AuthRepositoryImpl(
                 .document(firebaseUser.uid)
                 .update("photoUrl", photoUrl)
                 .await()
+
+            Result.success(Unit)
+
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun deleteAccount(
+        password: String?,
+        googleIdToken: String?
+    ): Result<Unit> {
+
+        return try {
+
+            val firebaseUser = auth.currentUser
+                ?: throw Exception("Please login again.")
+
+            val uid = firebaseUser.uid
+
+            // STEP 1: RE-AUTHENTICATE USER
+
+            val providers = firebaseUser.providerData.map {
+                it.providerId
+            }
+
+            val credential = when {
+
+                !password.isNullOrBlank() &&
+                        EmailAuthProvider.PROVIDER_ID in providers -> {
+
+                    EmailAuthProvider.getCredential(
+                        firebaseUser.email
+                            ?: throw Exception("Account email not found."),
+                        password
+                    )
+                }
+
+                !googleIdToken.isNullOrBlank() &&
+                        GoogleAuthProvider.PROVIDER_ID in providers -> {
+
+                    GoogleAuthProvider.getCredential(
+                        googleIdToken,
+                        null
+                    )
+                }
+
+                EmailAuthProvider.PROVIDER_ID in providers -> {
+                    throw Exception(
+                        "Please enter your account password to continue."
+                    )
+                }
+
+                GoogleAuthProvider.PROVIDER_ID in providers -> {
+                    throw Exception(
+                        "Please sign in again with Google to continue."
+                    )
+                }
+
+                else -> {
+                    throw Exception(
+                        "This account's sign-in method is not supported for deletion."
+                    )
+                }
+            }
+
+            firebaseUser.reauthenticate(credential).await()
+
+            // STEP 2: DELETE SUPABASE AVATAR FILES
+
+            val idToken = firebaseUser.getIdToken(true).await().token
+                ?: throw Exception("Could not verify your account.")
+
+            val deleteRequestBody = JSONObject()
+                .put("action", "delete")
+                .toString()
+                .toRequestBody(
+                    "application/json; charset=utf-8".toMediaType()
+                )
+
+            val request = Request.Builder()
+                .url(SUPABASE_FUNCTION_URL)
+                .addHeader("Authorization", "Bearer $idToken")
+                .addHeader("apikey", SUPABASE_PUBLISHABLE_KEY)
+                .post(deleteRequestBody)
+                .build()
+
+            withContext(Dispatchers.IO) {
+
+                httpClient.newCall(request).execute().use { response ->
+
+                    val responseText = response.body?.string().orEmpty()
+
+                    if (!response.isSuccessful) {
+
+                        val errorMessage = try {
+                            JSONObject(responseText).optString(
+                                "error",
+                                "Could not delete profile photos."
+                            )
+                        } catch (e: Exception) {
+                            "Could not delete profile photos. Please try again."
+                        }
+
+                        throw Exception(errorMessage)
+                    }
+
+                    val responseJson = JSONObject(responseText)
+
+                    if (!responseJson.optBoolean("success", false)) {
+                        throw Exception(
+                            "Supabase did not confirm photo deletion."
+                        )
+                    }
+                }
+            }
+
+            // STEP 3: DELETE FIRESTORE SUBCOLLECTIONS
+
+            val subcollections = listOf(
+                "transactions",
+                "budgets",
+                "savingsGoals",
+                "insights"
+            )
+
+            for (collectionName in subcollections) {
+
+                val userCollection = usersCollection
+                    .document(uid)
+                    .collection(collectionName)
+
+                while (true) {
+
+                    val documents = userCollection
+                        .limit(400)
+                        .get()
+                        .await()
+
+                    if (documents.isEmpty) {
+                        break
+                    }
+
+                    val batch = firestore.batch()
+
+                    for (document in documents.documents) {
+                        batch.delete(document.reference)
+                    }
+
+                    batch.commit().await()
+                }
+            }
+
+            // DELETE MAIN USER DOCUMENT
+
+            usersCollection
+                .document(uid)
+                .delete()
+                .await()
+
+            // STEP 4: DELETE FIREBASE AUTH ACCOUNT LAST
+
+            firebaseUser.delete().await()
 
             Result.success(Unit)
 

@@ -53,11 +53,7 @@ class AddTransactionFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        _binding = FragmentAddTransactionBinding.inflate(
-            inflater,
-            container,
-            false
-        )
+        _binding = FragmentAddTransactionBinding.inflate(inflater, container, false)
         return binding.root
     }
 
@@ -73,35 +69,56 @@ class AddTransactionFragment : Fragment() {
         } else {
             updateDate()
 
-            val selectedType = arguments?.getString(
-                "transactionType",
-                "Expense"
-            )
-
+            val selectedType = arguments?.getString("transactionType", "Expense")
             binding.incomeRadio.isChecked = selectedType == "Income"
             binding.expenseRadio.isChecked = selectedType != "Income"
         }
 
         binding.dateInput.setOnClickListener {
-            DatePickerDialog(
-                requireContext(),
-                { _, year, month, day ->
-                    calendar.set(year, month, day)
-                    calendar.set(Calendar.HOUR_OF_DAY, 0)
-                    calendar.set(Calendar.MINUTE, 0)
-                    calendar.set(Calendar.SECOND, 0)
-                    calendar.set(Calendar.MILLISECOND, 0)
-                    updateDate()
-                },
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH)
-            ).show()
+            showDatePicker()
         }
 
         binding.saveButton.setOnClickListener {
             saveTransaction()
         }
+    }
+
+    private fun showDatePicker() {
+        val datePicker = DatePickerDialog(
+            requireContext(),
+            R.style.FinoraDatePickerDialog,
+            { _, year, month, day ->
+                calendar.set(Calendar.YEAR, year)
+                calendar.set(Calendar.MONTH, month)
+                calendar.set(Calendar.DAY_OF_MONTH, day)
+
+                calendar.set(Calendar.HOUR_OF_DAY, 0)
+                calendar.set(Calendar.MINUTE, 0)
+                calendar.set(Calendar.SECOND, 0)
+                calendar.set(Calendar.MILLISECOND, 0)
+
+                updateDate()
+            },
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH),
+            calendar.get(Calendar.DAY_OF_MONTH)
+        )
+
+        datePicker.setOnShowListener {
+            datePicker.getButton(DatePickerDialog.BUTTON_POSITIVE)
+                ?.setTextColor(Color.parseColor("#36D6A5"))
+
+            datePicker.getButton(DatePickerDialog.BUTTON_NEGATIVE)
+                ?.setTextColor(Color.WHITE)
+        }
+
+        datePicker.show()
+
+        datePicker.getButton(DatePickerDialog.BUTTON_POSITIVE)
+            ?.setTextColor(Color.parseColor("#36D6A5"))
+
+        datePicker.getButton(DatePickerDialog.BUTTON_NEGATIVE)
+            ?.setTextColor(Color.WHITE)
     }
 
     private fun loadTransactionForEditing() {
@@ -111,10 +128,7 @@ class AddTransactionFragment : Fragment() {
         val category = args.getString("transactionCategory", "Other")
         val type = args.getString("transactionType", "Expense")
         val note = args.getString("transactionNote", "")
-        val date = args.getLong(
-            "transactionDate",
-            System.currentTimeMillis()
-        )
+        val date = args.getLong("transactionDate", System.currentTimeMillis())
 
         originalCreatedAt = args.getLong(
             "transactionCreatedAt",
@@ -131,6 +145,7 @@ class AddTransactionFragment : Fragment() {
         binding.expenseRadio.isChecked = type != "Income"
 
         val categoryPosition = categories.indexOf(category)
+
         if (categoryPosition >= 0) {
             binding.categorySpinner.setSelection(categoryPosition)
         }
@@ -162,12 +177,9 @@ class AddTransactionFragment : Fragment() {
             return
         }
 
-        val type = if (binding.incomeRadio.isChecked) {
-            "Income"
-        } else {
-            "Expense"
-        }
+        val type = if (binding.incomeRadio.isChecked) "Income" else "Expense"
 
+        // Keep the original category name without emoji for Firestore.
         val category = binding.categorySpinner.selectedItem.toString()
 
         val transaction = Transaction(
@@ -266,6 +278,9 @@ class AddTransactionFragment : Fragment() {
                     parent
                 ) as TextView
 
+                textView.text =
+                    CategoryIconHelper.getCategoryDisplay(categories[position])
+
                 textView.setTextColor(Color.WHITE)
                 textView.textSize = 15f
 
@@ -283,15 +298,14 @@ class AddTransactionFragment : Fragment() {
                     parent
                 ) as TextView
 
+                textView.text =
+                    CategoryIconHelper.getCategoryDisplay(categories[position])
+
                 textView.setTextColor(Color.WHITE)
                 textView.textSize = 15f
-                textView.setBackgroundColor(
-                    Color.parseColor("#172438")
-                )
+                textView.setBackgroundColor(Color.parseColor("#172438"))
 
-                val padding = (
-                        12 * resources.displayMetrics.density
-                        ).toInt()
+                val padding = (12 * resources.displayMetrics.density).toInt()
 
                 textView.setPadding(
                     padding,

@@ -17,7 +17,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.example.finora.data.repository.TransactionRepositoryImpl
 import com.example.finora.databinding.FragmentSavingsGoalsBinding
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -33,9 +32,11 @@ class SavingsGoalsFragment : Fragment() {
 
     private val firestore by lazy { FirebaseFirestore.getInstance() }
     private val auth by lazy { FirebaseAuth.getInstance() }
-    private val repository by lazy { TransactionRepositoryImpl() }
-
     private val numberFormat = NumberFormat.getNumberInstance(Locale.US)
+
+    private val accentColor = Color.parseColor("#36D6A5")
+    private val cancelColor = Color.WHITE
+    private val deleteColor = Color.parseColor("#FF7185")
 
     private data class SavingsGoal(
         val id: String = "",
@@ -73,6 +74,12 @@ class SavingsGoalsFragment : Fragment() {
         firestore.collection("users")
             .document(auth.currentUser?.uid ?: "")
             .collection("savingsGoals")
+
+    private fun styleDialogButtons(dialog: AlertDialog) {
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(accentColor)
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(cancelColor)
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(cancelColor)
+    }
 
     private fun loadGoals() {
         val userId = auth.currentUser?.uid
@@ -147,11 +154,16 @@ class SavingsGoalsFragment : Fragment() {
             .create()
 
         dialog.setOnShowListener {
+            styleDialogButtons(dialog)
+
             dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener {
 
                     val name = nameInput.text.toString().trim()
-                    val target = targetInput.text.toString().toDoubleOrNull()
+
+                    val target = targetInput.text.toString()
+                        .toDoubleOrNull()
+
                     val saved = savedInput.text.toString()
                         .trim()
                         .ifEmpty { "0" }
@@ -242,31 +254,41 @@ class SavingsGoalsFragment : Fragment() {
             setSelection(text.length)
         }
 
-        AlertDialog.Builder(context)
+        val dialog = AlertDialog.Builder(context)
             .setTitle("Update ${goal.name}")
             .setMessage("Enter the total amount saved so far.")
             .setView(input)
             .setNegativeButton("Cancel", null)
-            .setPositiveButton("Update") { _, _ ->
+            .setPositiveButton("Update", null)
+            .create()
 
-                val newSaved = input.text.toString().toDoubleOrNull()
+        dialog.setOnShowListener {
+            styleDialogButtons(dialog)
 
-                when {
-                    newSaved == null || newSaved < 0 ||
-                            newSaved.isNaN() || newSaved.isInfinite() -> {
-                        showMessage("Enter a valid saved amount.")
-                    }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener {
 
-                    newSaved > goal.target -> {
-                        showMessage("Saved amount cannot exceed the target.")
-                    }
+                    val newSaved = input.text.toString().toDoubleOrNull()
 
-                    else -> {
-                        saveUpdatedAmount(goal, newSaved)
+                    when {
+                        newSaved == null || newSaved < 0 ||
+                                newSaved.isNaN() || newSaved.isInfinite() -> {
+                            input.error = "Enter a valid saved amount."
+                        }
+
+                        newSaved > goal.target -> {
+                            input.error = "Saved amount cannot exceed the target."
+                        }
+
+                        else -> {
+                            saveUpdatedAmount(goal, newSaved)
+                            dialog.dismiss()
+                        }
                     }
                 }
-            }
-            .show()
+        }
+
+        dialog.show()
     }
 
     private fun saveUpdatedAmount(goal: SavingsGoal, newSaved: Double) {
@@ -293,6 +315,53 @@ class SavingsGoalsFragment : Fragment() {
 
             } catch (e: Exception) {
                 showMessage("Update failed: ${e.localizedMessage}")
+            }
+        }
+    }
+
+    private fun confirmDeleteGoal(goal: SavingsGoal) {
+        if (!isAdded) return
+
+        val dialog = AlertDialog.Builder(requireContext())
+            .setTitle("Delete Savings Goal?")
+            .setMessage(
+                "Are you sure you want to delete \"${goal.name}\"? " +
+                        "This action cannot be undone."
+            )
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Delete", null)
+            .create()
+
+        dialog.setOnShowListener {
+            styleDialogButtons(dialog)
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setTextColor(deleteColor)
+
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener {
+                    deleteGoal(goal)
+                    dialog.dismiss()
+                }
+        }
+
+        dialog.show()
+    }
+
+    private fun deleteGoal(goal: SavingsGoal) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                goalsCollection()
+                    .document(goal.id)
+                    .delete()
+                    .await()
+
+                goals.removeAll { it.id == goal.id }
+
+                renderGoals()
+                showMessage("Savings goal deleted successfully!")
+
+            } catch (e: Exception) {
+                showMessage("Could not delete goal: ${e.localizedMessage}")
             }
         }
     }
@@ -393,8 +462,22 @@ class SavingsGoalsFragment : Fragment() {
                 context,
                 R.drawable.bg_balance_card
             )
+
             setOnClickListener {
                 updateSavedAmount(goal)
+            }
+        }
+
+        val deleteButton = TextView(context).apply {
+            text = "🗑 Delete Goal"
+            setTextColor(deleteColor)
+            textSize = 13f
+            gravity = android.view.Gravity.CENTER
+            setPadding(12, 14, 12, 14)
+            setBackgroundColor(Color.TRANSPARENT)
+
+            setOnClickListener {
+                confirmDeleteGoal(goal)
             }
         }
 
@@ -423,14 +506,22 @@ class SavingsGoalsFragment : Fragment() {
             }
         )
 
-        val params = LinearLayout.LayoutParams(
+        card.addView(
+            deleteButton,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dpToPx(4)
+            }
+        )
+
+        card.layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
             topMargin = dpToPx(13)
         }
-
-        card.layoutParams = params
 
         return card
     }

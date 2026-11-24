@@ -1,8 +1,10 @@
 
 package com.example.finora
 
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
+import android.view.ViewTreeObserver
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.NavOptions
@@ -20,25 +22,48 @@ class MainActivity : AppCompatActivity() {
     private var currentTabId: Int? = null
     private var suppressHistoryUpdate = false
 
+    private var isKeyboardVisible = false
+    private var isAuthScreen = false
+
+    private val visibleFrame = Rect()
+
+    private val keyboardLayoutListener =
+        ViewTreeObserver.OnGlobalLayoutListener {
+
+            val rootView = binding.root
+
+            rootView.getWindowVisibleDisplayFrame(visibleFrame)
+
+            val screenHeight = rootView.rootView.height
+            val visibleHeight = visibleFrame.height()
+            val heightDifference = screenHeight - visibleHeight
+
+            val keyboardHeightThreshold =
+                (200 * resources.displayMetrics.density).toInt()
+
+            isKeyboardVisible =
+                heightDifference > keyboardHeightThreshold
+
+            updateBottomNavigationVisibility()
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // Temporarily disable edge-to-edge layout
-        // so the keyboard can resize the screen normally.
-        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(
-            window,
-            true
-        )
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val navHostFragment = supportFragmentManager
-            .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        binding.root.viewTreeObserver.addOnGlobalLayoutListener(
+            keyboardLayoutListener
+        )
+
+        val navHostFragment =
+            supportFragmentManager.findFragmentById(
+                R.id.nav_host_fragment
+            ) as NavHostFragment
 
         val navController = navHostFragment.navController
 
-        // Allow Dashboard only for verified Firebase users
         val firebaseUser = FirebaseManager.auth.currentUser
 
         val isVerifiedUser =
@@ -65,21 +90,19 @@ class MainActivity : AppCompatActivity() {
 
         currentTabId = navController.currentDestination?.id
 
-        // Track bottom navigation tab history
-        navController.addOnDestinationChangedListener { _, destination, _ ->
+        navController.addOnDestinationChangedListener {
+                _, destination, _ ->
 
-            val isAuthScreen =
+            isAuthScreen =
                 destination.id == R.id.loginFragment ||
                         destination.id == R.id.signupFragment
 
-            binding.bottomNavigation.visibility =
-                if (isAuthScreen) View.GONE else View.VISIBLE
+            updateBottomNavigationVisibility()
 
             val isBottomTab =
                 binding.bottomNavigation.menu.findItem(destination.id) != null
 
             if (isBottomTab) {
-
                 if (!suppressHistoryUpdate &&
                     currentTabId != null &&
                     currentTabId != destination.id
@@ -91,7 +114,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Handle physical/system Back button
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
@@ -136,7 +158,6 @@ class MainActivity : AppCompatActivity() {
                         }
 
                     } else {
-
                         isEnabled = false
                         onBackPressedDispatcher.onBackPressed()
                         isEnabled = true
@@ -144,5 +165,27 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         )
+    }
+
+    private fun updateBottomNavigationVisibility() {
+
+        val shouldShowNavigation =
+            !isKeyboardVisible && !isAuthScreen
+
+        binding.bottomNavigation.visibility =
+            if (shouldShowNavigation) View.VISIBLE else View.GONE
+
+        binding.bottomNavigationDivider.visibility =
+            if (shouldShowNavigation) View.VISIBLE else View.GONE
+    }
+
+    override fun onDestroy() {
+        if (binding.root.viewTreeObserver.isAlive) {
+            binding.root.viewTreeObserver.removeOnGlobalLayoutListener(
+                keyboardLayoutListener
+            )
+        }
+
+        super.onDestroy()
     }
 }

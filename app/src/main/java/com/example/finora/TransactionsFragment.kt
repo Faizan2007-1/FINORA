@@ -214,6 +214,12 @@ class TransactionsFragment : Fragment() {
                 }
 
                 itemBinding.tvTransactionTitle.text = title
+
+                itemBinding.tvTransactionCategory.text =
+                    CategoryIconHelper.getCategoryDisplay(
+                        transaction.category
+                    )
+
                 itemBinding.tvTransactionDate.text =
                     formatDate(transaction.date)
 
@@ -345,8 +351,15 @@ class TransactionsFragment : Fragment() {
             add(Calendar.DAY_OF_YEAR, -1)
         }
 
-        val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
-        val dateFormat = SimpleDateFormat("dd MMM", Locale.getDefault())
+        val timeFormat = SimpleDateFormat(
+            "hh:mm a",
+            Locale.getDefault()
+        )
+
+        val dateFormat = SimpleDateFormat(
+            "dd MMM",
+            Locale.getDefault()
+        )
 
         val time = timeFormat.format(Date(timestamp))
 

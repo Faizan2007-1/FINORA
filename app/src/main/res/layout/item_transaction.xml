@@ -17,16 +17,25 @@
             android:id="@+id/tvTransactionTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Food &amp; Dining"
+            android:text="Transaction"
             android:textColor="#FFFFFF"
             android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/tvTransactionCategory"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="🍔 Food"
+            android:textColor="#36D6A5"
+            android:textSize="13sp" />
+
+        <TextView
             android:id="@+id/tvTransactionDate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="4dp"
             android:text="Today • 02:30 PM"
             android:textColor="#8190AA"
             android:textSize="12sp" />

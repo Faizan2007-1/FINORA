@@ -6,8 +6,15 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import com.example.finora.data.remote.FirebaseManager
+import com.example.finora.data.repository.TransactionRepositoryImpl
 import com.example.finora.databinding.FragmentFinancialRiskBinding
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.util.Calendar
 import java.util.Locale
 
 class FinancialRiskFragment : Fragment() {
@@ -15,10 +22,9 @@ class FinancialRiskFragment : Fragment() {
     private var _binding: FragmentFinancialRiskBinding? = null
     private val binding get() = _binding!!
 
-    // Sample monthly financial data
-    private val monthlyIncome = 100000.0
-    private val monthlyExpenses = 15000.0
-    private val emergencyFund = 45000.0
+    private val transactionRepository by lazy {
+        TransactionRepositoryImpl()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -35,43 +41,99 @@ class FinancialRiskFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        calculateFinancialRisk()
+        loadFinancialData()
     }
 
-    private fun calculateFinancialRisk() {
+    private fun loadFinancialData() {
+        val user = FirebaseManager.auth.currentUser
 
-        if (monthlyIncome <= 0) return
+        if (user == null) {
+            showMessage("Please login first.")
+            return
+        }
 
-        // Calculate financial ratios
-        val expenseRatio =
-            (monthlyExpenses / monthlyIncome * 100).coerceIn(0.0, 100.0)
+        binding.tvRiskScore.text = "-- / 100"
+        binding.tvRiskLevel.text = "ANALYZING..."
 
-        val savingsRatio =
-            ((monthlyIncome - monthlyExpenses) / monthlyIncome * 100)
-                .coerceIn(0.0, 100.0)
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val transactions = transactionRepository
+                    .getTransactions(user.uid)
+                    .first()
 
-        // Emergency fund target: 3 months of expenses
-        val emergencyTarget = monthlyExpenses * 3
+                if (!isAdded || _binding == null) return@launch
 
-        val emergencyProgress =
-            if (emergencyTarget > 0) {
-                (emergencyFund / emergencyTarget * 100).coerceIn(0.0, 100.0)
-            } else {
-                100.0
+                val calendar = Calendar.getInstance()
+                calendar.set(Calendar.DAY_OF_MONTH, 1)
+                calendar.set(Calendar.HOUR_OF_DAY, 0)
+                calendar.set(Calendar.MINUTE, 0)
+                calendar.set(Calendar.SECOND, 0)
+                calendar.set(Calendar.MILLISECOND, 0)
+
+                val monthStart = calendar.timeInMillis
+
+                calendar.add(Calendar.MONTH, 1)
+                val nextMonthStart = calendar.timeInMillis
+
+                val monthlyTransactions = transactions.filter {
+                    it.date >= monthStart && it.date < nextMonthStart
+                }
+
+                val monthlyIncome = monthlyTransactions
+                    .filter { it.type.equals("Income", true) }
+                    .sumOf { it.amount }
+
+                val monthlyExpenses = monthlyTransactions
+                    .filter { it.type.equals("Expense", true) }
+                    .sumOf { it.amount }
+
+                calculateFinancialRisk(
+                    monthlyIncome,
+                    monthlyExpenses
+                )
+
+            } catch (e: Exception) {
+                if (isAdded && _binding != null) {
+                    binding.tvRiskLevel.text = "UNAVAILABLE"
+                    showMessage(
+                        "Unable to load financial data: ${e.localizedMessage}"
+                    )
+                }
             }
+        }
+    }
 
-        // Calculate risk score (0 = low risk, 100 = high risk)
-        val expenseRisk = (expenseRatio / 70 * 50).coerceIn(0.0, 50.0)
-        val savingsRisk = ((100 - savingsRatio) / 100 * 25)
-            .coerceIn(0.0, 25.0)
-        val emergencyRisk = ((100 - emergencyProgress) / 100 * 25)
-            .coerceIn(0.0, 25.0)
+    private fun calculateFinancialRisk(
+        monthlyIncome: Double,
+        monthlyExpenses: Double
+    ) {
+        val savings = monthlyIncome - monthlyExpenses
 
-        val riskScore =
-            (expenseRisk + savingsRisk + emergencyRisk).toInt()
+        val expenseRatio = if (monthlyIncome > 0) {
+            (monthlyExpenses / monthlyIncome * 100)
+                .coerceIn(0.0, 100.0)
+        } else if (monthlyExpenses > 0) {
+            100.0
+        } else {
+            0.0
+        }
 
-        // Update expense ratio
+        val savingsRatio = if (monthlyIncome > 0) {
+            (savings / monthlyIncome * 100)
+                .coerceIn(0.0, 100.0)
+        } else {
+            0.0
+        }
+
+        // Risk score uses actual income and expense data.
+        // A deficit adds extra risk.
+        val expenseRisk = expenseRatio * 0.70
+        val deficitRisk = if (savings < 0) 30.0 else 0.0
+
+        val riskScore = (expenseRisk + deficitRisk)
+            .toInt()
+            .coerceIn(0, 100)
+
         binding.tvExpenseRatio.text =
             "${expenseRatio.toInt()}% of your income is spent"
 
@@ -82,35 +144,24 @@ class FinancialRiskFragment : Fragment() {
         binding.progressExpenseRatio.progress =
             expenseRatio.toInt()
 
-        // Update savings health
         binding.tvSavingsHealth.text =
-            "${savingsRatio.toInt()}% of your income remains after expenses."
+            if (monthlyIncome > 0) {
+                "${savingsRatio.toInt()}% of your income remains after expenses."
+            } else {
+                "No income recorded this month."
+            }
 
         binding.progressSavingsHealth.progress =
             savingsRatio.toInt()
 
-        // Update emergency fund status
+        // Emergency fund is not stored separately in the current data model.
         binding.tvEmergencyStatus.text =
-            when {
-                emergencyProgress >= 100 ->
-                    "Status: Fully funded"
-
-                emergencyProgress >= 50 ->
-                    "Status: Good progress"
-
-                else ->
-                    "Status: Needs improvement"
-            }
+            "Not tracked: emergency fund data is unavailable"
 
         binding.tvEmergencyStatus.setTextColor(
-            when {
-                emergencyProgress >= 100 -> Color.parseColor("#22C58B")
-                emergencyProgress >= 50 -> Color.parseColor("#F5B942")
-                else -> Color.parseColor("#F5B942")
-            }
+            Color.parseColor("#F5B942")
         )
 
-        // Update overall risk score
         binding.tvRiskScore.text = "$riskScore / 100"
 
         when {
@@ -138,7 +189,21 @@ class FinancialRiskFragment : Fragment() {
     }
 
     private fun formatAmount(amount: Double): String {
-        return String.format(Locale.US, "%,.0f", amount)
+        return String.format(
+            Locale.US,
+            "%,.0f",
+            amount
+        )
+    }
+
+    private fun showMessage(message: String) {
+        if (isAdded) {
+            Toast.makeText(
+                requireContext(),
+                message,
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     override fun onDestroyView() {

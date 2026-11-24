@@ -7,13 +7,23 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import com.example.finora.data.remote.FirebaseManager
+import com.example.finora.data.repository.TransactionRepositoryImpl
 import com.example.finora.databinding.FragmentAiBudgetRecommendationBinding
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import java.util.Calendar
 import java.util.Locale
 
 class AIBudgetRecommendationFragment : Fragment() {
 
     private var _binding: FragmentAiBudgetRecommendationBinding? = null
     private val binding get() = _binding!!
+
+    private val transactionRepository by lazy {
+        TransactionRepositoryImpl()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -31,15 +41,100 @@ class AIBudgetRecommendationFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.budgetResultSection.visibility = View.GONE
+        binding.btnGenerateBudget.isEnabled = false
+
+        binding.etMonthlyIncome.hint = "Loading monthly income..."
+        binding.etCurrentExpenses.hint = "Loading monthly expenses..."
+
         binding.btnGenerateBudget.setOnClickListener {
             generateBudget()
+        }
+
+        loadMonthlyTransactions()
+    }
+
+    private fun loadMonthlyTransactions() {
+        val user = FirebaseManager.auth.currentUser
+
+        if (user == null) {
+            showMessage("Please login first.")
+            return
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val transactions = transactionRepository
+                    .getTransactions(user.uid)
+                    .first()
+
+                if (!isAdded || _binding == null) return@launch
+
+                val calendar = Calendar.getInstance()
+
+                calendar.set(Calendar.DAY_OF_MONTH, 1)
+                calendar.set(Calendar.HOUR_OF_DAY, 0)
+                calendar.set(Calendar.MINUTE, 0)
+                calendar.set(Calendar.SECOND, 0)
+                calendar.set(Calendar.MILLISECOND, 0)
+
+                val monthStart = calendar.timeInMillis
+
+                calendar.add(Calendar.MONTH, 1)
+                val nextMonthStart = calendar.timeInMillis
+
+                val monthlyTransactions = transactions.filter {
+                    it.date >= monthStart && it.date < nextMonthStart
+                }
+
+                val income = monthlyTransactions
+                    .filter {
+                        it.type.equals("Income", ignoreCase = true)
+                    }
+                    .sumOf { it.amount }
+
+                val expenses = monthlyTransactions
+                    .filter {
+                        it.type.equals("Expense", ignoreCase = true)
+                    }
+                    .sumOf { it.amount }
+
+                binding.etMonthlyIncome.setText(
+                    formatInputAmount(income)
+                )
+
+                binding.etCurrentExpenses.setText(
+                    formatInputAmount(expenses)
+                )
+
+                binding.btnGenerateBudget.isEnabled = true
+
+                if (income == 0.0 && expenses == 0.0) {
+                    showMessage(
+                        "No transactions found this month. Enter your amounts manually."
+                    )
+                }
+
+            } catch (e: Exception) {
+                if (isAdded && _binding != null) {
+                    binding.btnGenerateBudget.isEnabled = true
+
+                    showMessage(
+                        "Could not load transactions. You can enter amounts manually."
+                    )
+                }
+            }
         }
     }
 
     private fun generateBudget() {
+        val incomeText = binding.etMonthlyIncome.text
+            .toString()
+            .trim()
 
-        val incomeText = binding.etMonthlyIncome.text.toString().trim()
-        val expensesText = binding.etCurrentExpenses.text.toString().trim()
+        val expensesText = binding.etCurrentExpenses.text
+            .toString()
+            .trim()
 
         if (incomeText.isEmpty()) {
             binding.etMonthlyIncome.error = "Enter monthly income"
@@ -54,16 +149,18 @@ class AIBudgetRecommendationFragment : Fragment() {
         val income = incomeText.toDoubleOrNull()
         val expenses = expensesText.toDoubleOrNull()
 
-        if (income == null || !income.isFinite() || income <= 0) {
+        if (income == null || !income.isFinite() || income <= 0.0) {
             binding.etMonthlyIncome.error = "Enter a valid income"
             return
         }
 
-        if (expenses == null || !expenses.isFinite() ||
-            expenses < 0 || expenses > income
+        if (
+            expenses == null ||
+            !expenses.isFinite() ||
+            expenses < 0.0
         ) {
             binding.etCurrentExpenses.error =
-                "Expenses must be between 0 and your income"
+                "Enter valid expenses"
             return
         }
 
@@ -78,12 +175,16 @@ class AIBudgetRecommendationFragment : Fragment() {
         binding.tvRecommendedBudget.text =
             "Rs. ${formatAmount(recommendedBudget)}"
 
-        binding.tvBudgetMessage.text =
-            if (expenses <= recommendedBudget) {
+        binding.tvBudgetMessage.text = when {
+            remainingAmount < 0.0 ->
+                "Your expenses exceed your income. Reduce spending and review essential costs first."
+
+            expenses > recommendedBudget ->
+                "Your expenses are above the recommended 80% spending limit. Consider reducing unnecessary spending."
+
+            else ->
                 "Your current expenses are within the recommended spending limit."
-            } else {
-                "Your expenses are above the recommended limit. Consider reducing unnecessary spending."
-            }
+        }
 
         binding.tvNeedsBudget.text =
             "Needs (50%): Rs. ${formatAmount(needsBudget)}"
@@ -95,7 +196,11 @@ class AIBudgetRecommendationFragment : Fragment() {
             "Savings Target (20%): Rs. ${formatAmount(savingsBudget)}"
 
         binding.tvRemainingBudget.text =
-            "Remaining Income After Expenses: Rs. ${formatAmount(remainingAmount)}"
+            if (remainingAmount >= 0.0) {
+                "Remaining Income After Expenses: Rs. ${formatAmount(remainingAmount)}"
+            } else {
+                "Income Deficit: Rs. ${formatAmount(kotlin.math.abs(remainingAmount))}"
+            }
 
         binding.budgetResultSection.visibility = View.VISIBLE
 
@@ -108,6 +213,24 @@ class AIBudgetRecommendationFragment : Fragment() {
 
     private fun formatAmount(amount: Double): String {
         return String.format(Locale.US, "%,.0f", amount)
+    }
+
+    private fun formatInputAmount(amount: Double): String {
+        return if (amount == amount.toLong().toDouble()) {
+            amount.toLong().toString()
+        } else {
+            amount.toString()
+        }
+    }
+
+    private fun showMessage(message: String) {
+        if (isAdded) {
+            Toast.makeText(
+                requireContext(),
+                message,
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     override fun onDestroyView() {

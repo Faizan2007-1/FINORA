@@ -106,6 +106,7 @@ class BudgetFragment : Fragment() {
                 updateBudgetSummary()
             }
             .addOnFailureListener {
+
                 if (_binding != null) {
                     binding.tvBudgetMessage.text =
                         "Unable to load saved budget. Please check your connection."
@@ -121,8 +122,10 @@ class BudgetFragment : Fragment() {
             .trim()
             .toDoubleOrNull()
 
-        if (enteredAmount == null || enteredAmount <= 0 ||
-            enteredAmount.isNaN() || enteredAmount.isInfinite()
+        if (enteredAmount == null ||
+            enteredAmount <= 0 ||
+            enteredAmount.isNaN() ||
+            enteredAmount.isInfinite()
         ) {
             binding.etMonthlyBudget.error = "Enter a valid budget amount"
             return
@@ -175,6 +178,7 @@ class BudgetFragment : Fragment() {
 
                 repository.getTransactions(userId)
                     .catch {
+
                         if (_binding != null) {
                             binding.tvBudgetInsightTitle.text =
                                 "Unable to Load Spending"
@@ -236,10 +240,12 @@ class BudgetFragment : Fragment() {
             "$usagePercentage% of your monthly budget used"
 
         when {
+
             monthlyBudget <= 0 -> {
                 binding.tvBudgetRemaining.setTextColor(
                     Color.rgb(54, 214, 165)
                 )
+
                 binding.tvBudgetInsightTitle.text = "✦ Set Your Budget"
                 binding.tvBudgetInsight.text =
                     "Enter your monthly budget above to track spending and see how much money remains."
@@ -247,6 +253,7 @@ class BudgetFragment : Fragment() {
 
             monthlyExpenses > monthlyBudget -> {
                 binding.tvBudgetRemaining.setTextColor(Color.RED)
+
                 binding.progressMonthlyBudget.progressTintList =
                     ColorStateList.valueOf(Color.RED)
 
@@ -263,6 +270,7 @@ class BudgetFragment : Fragment() {
                 binding.tvBudgetRemaining.setTextColor(
                     Color.rgb(255, 180, 92)
                 )
+
                 binding.progressMonthlyBudget.progressTintList =
                     ColorStateList.valueOf(Color.rgb(255, 180, 92))
 
@@ -279,6 +287,7 @@ class BudgetFragment : Fragment() {
                 binding.tvBudgetRemaining.setTextColor(
                     Color.rgb(54, 214, 165)
                 )
+
                 binding.progressMonthlyBudget.progressTintList =
                     ColorStateList.valueOf(Color.WHITE)
 
@@ -307,6 +316,8 @@ class BudgetFragment : Fragment() {
             return
         }
 
+        binding.tvNoBudgetCategories.visibility = View.GONE
+
         val categories = expenses
             .groupBy { it.category.ifBlank { "Other" } }
             .mapValues { entry ->
@@ -334,7 +345,7 @@ class BudgetFragment : Fragment() {
             }
 
             val name = TextView(requireContext()).apply {
-                text = categoryName
+                text = CategoryIconHelper.getCategoryDisplay(categoryName)
                 textSize = 15f
                 setTextColor(Color.WHITE)
                 setTypeface(null, android.graphics.Typeface.BOLD)
@@ -410,6 +421,7 @@ class BudgetFragment : Fragment() {
 
             if (index != categories.lastIndex) {
                 val spacer = View(requireContext())
+
                 binding.categoryBudgetContainer.addView(
                     spacer,
                     LinearLayout.LayoutParams(

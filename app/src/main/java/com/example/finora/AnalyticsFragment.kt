@@ -189,8 +189,10 @@ class AnalyticsFragment : Fragment() {
                 gravity = Gravity.CENTER_VERTICAL
             }
 
+            // Common helper adds the category emoji.
+            // Original category value remains unchanged.
             val categoryText = TextView(requireContext()).apply {
-                text = category
+                text = CategoryIconHelper.getCategoryDisplay(category)
                 textSize = 14f
                 setTextColor(Color.WHITE)
                 layoutParams = LinearLayout.LayoutParams(
@@ -216,14 +218,17 @@ class AnalyticsFragment : Fragment() {
             ).apply {
                 max = 100
                 this.progress = percentage
+
                 progressTintList =
                     android.content.res.ColorStateList.valueOf(
                         Color.parseColor("#36D6A5")
                     )
+
                 progressBackgroundTintList =
                     android.content.res.ColorStateList.valueOf(
                         Color.parseColor("#263244")
                     )
+
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     dpToPx(7)

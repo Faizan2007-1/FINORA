@@ -38,6 +38,7 @@
             android:textColor="#8190AA"
             android:textSize="14sp" />
 
+        <!-- Total Savings Card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -75,6 +76,7 @@
 
         </LinearLayout>
 
+        <!-- Monthly Summary -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -150,6 +152,7 @@
 
         </LinearLayout>
 
+        <!-- Expense Breakdown -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -159,6 +162,23 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
+        <!-- Multicolor Donut Chart -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_surface_card"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <com.example.finora.SpendingChartView
+                android:id="@+id/reportSpendingChart"
+                android:layout_width="match_parent"
+                android:layout_height="220dp" />
+
+        </LinearLayout>
+
+        <!-- Category Details -->
         <LinearLayout
             android:id="@+id/reportCategoryContainer"
             android:layout_width="match_parent"
@@ -180,6 +200,7 @@
 
         </LinearLayout>
 
+        <!-- Financial Insight -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

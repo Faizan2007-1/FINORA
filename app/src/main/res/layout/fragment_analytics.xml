@@ -1,6 +1,5 @@
 
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#0B1220"
@@ -204,7 +203,7 @@
 
         </LinearLayout>
 
-        <!-- Income vs Expenses -->
+        <!-- Income vs Expenses Circular Chart -->
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -230,68 +229,18 @@
                 android:textColor="#8190AA"
                 android:textSize="12sp" />
 
-            <LinearLayout
+            <com.example.finora.SpendingChartView
+                android:id="@+id/analyticsIncomeExpenseChart"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:layout_width="75dp"
-                    android:layout_height="wrap_content"
-                    android:text="Income"
-                    android:textColor="#36D6A5"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <ProgressBar
-                    android:id="@+id/progressIncome"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="0dp"
-                    android:layout_height="10dp"
-                    android:layout_weight="1"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressTint="#36D6A5"
-                    android:progressBackgroundTint="#263750" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:layout_width="75dp"
-                    android:layout_height="wrap_content"
-                    android:text="Expenses"
-                    android:textColor="#FF7B85"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <ProgressBar
-                    android:id="@+id/progressExpenses"
-                    style="?android:attr/progressBarStyleHorizontal"
-                    android:layout_width="0dp"
-                    android:layout_height="10dp"
-                    android:layout_weight="1"
-                    android:max="100"
-                    android:progress="0"
-                    android:progressTint="#FF7B85"
-                    android:progressBackgroundTint="#263750" />
-
-            </LinearLayout>
+                android:layout_height="220dp"
+                android:layout_marginTop="12dp" />
 
             <TextView
                 android:id="@+id/tvExpenseRatio"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="You spent 0% of your total income."
+                android:layout_marginTop="8dp"
+                android:text="No income or expenses recorded this month"
                 android:textColor="#8190AA"
                 android:textSize="12sp" />
 
@@ -392,11 +341,17 @@
                 android:textColor="#8190AA"
                 android:textSize="12sp" />
 
+            <com.example.finora.SpendingChartView
+                android:id="@+id/analyticsCategoryChart"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:layout_marginTop="12dp" />
+
             <TextView
                 android:id="@+id/tvNoCategoryData"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
+                android:layout_marginTop="12dp"
                 android:gravity="center"
                 android:text="No expense data available this month."
                 android:textColor="#8190AA"

@@ -120,7 +120,15 @@ class AnalyticsFragment : Fragment() {
         binding.progressSavings.progress =
             savingsPercentage.coerceIn(0, 100)
 
+        // Income vs Expenses Donut Chart
+
         val total = income + expenses
+
+        binding.analyticsIncomeExpenseChart.updateCategoryData(
+            labels = listOf("Income", "Expenses"),
+            amounts = listOf(income, expenses),
+            total = total
+        )
 
         val incomePercentage = if (total > 0) {
             ((income / total) * 100).toInt()
@@ -133,9 +141,6 @@ class AnalyticsFragment : Fragment() {
         } else {
             0
         }
-
-        binding.progressIncome.progress = incomePercentage
-        binding.progressExpenses.progress = expensePercentage
 
         binding.tvExpenseRatio.text =
             if (total > 0) {
@@ -163,6 +168,12 @@ class AnalyticsFragment : Fragment() {
             .sortedByDescending { it.second }
 
         if (categoryExpenses.isEmpty()) {
+            binding.analyticsCategoryChart.updateCategoryData(
+                emptyList(),
+                emptyList(),
+                0.0
+            )
+
             binding.tvNoCategoryData.visibility = View.VISIBLE
             return
         }
@@ -170,6 +181,14 @@ class AnalyticsFragment : Fragment() {
         binding.tvNoCategoryData.visibility = View.GONE
 
         val totalExpenses = categoryExpenses.sumOf { it.second }
+
+        // Category Spending Donut Chart
+
+        binding.analyticsCategoryChart.updateCategoryData(
+            labels = categoryExpenses.map { it.first },
+            amounts = categoryExpenses.map { it.second },
+            total = totalExpenses
+        )
 
         categoryExpenses.forEach { (category, amount) ->
 
@@ -189,12 +208,11 @@ class AnalyticsFragment : Fragment() {
                 gravity = Gravity.CENTER_VERTICAL
             }
 
-            // Common helper adds the category emoji.
-            // Original category value remains unchanged.
             val categoryText = TextView(requireContext()).apply {
                 text = CategoryIconHelper.getCategoryDisplay(category)
                 textSize = 14f
                 setTextColor(Color.WHITE)
+
                 layoutParams = LinearLayout.LayoutParams(
                     0,
                     ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -404,10 +422,20 @@ class AnalyticsFragment : Fragment() {
 
         binding.tvSavingsPercentage.text = "0% of your income retained"
         binding.progressSavings.progress = 0
-        binding.progressIncome.progress = 0
-        binding.progressExpenses.progress = 0
+
+        binding.analyticsIncomeExpenseChart.updateCategoryData(
+            emptyList(),
+            emptyList(),
+            0.0
+        )
 
         binding.tvExpenseRatio.text = "No financial data available"
+
+        binding.analyticsCategoryChart.updateCategoryData(
+            emptyList(),
+            emptyList(),
+            0.0
+        )
 
         binding.categoryBreakdownContainer.removeAllViews()
         binding.tvNoCategoryData.visibility = View.VISIBLE

@@ -67,11 +67,18 @@ class ReportFragment : Fragment() {
             binding.tvReportInsightTitle.text = "Login Required"
             binding.tvReportInsight.text =
                 "Please login to view your monthly financial report."
+
+            binding.reportSpendingChart.updateCategoryData(
+                emptyList(),
+                emptyList(),
+                0.0
+            )
             return
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+
                 repository.getTransactions(userId)
                     .catch {
                         binding.tvReportInsightTitle.text = "Unable to Load Report"
@@ -141,18 +148,33 @@ class ReportFragment : Fragment() {
         binding.reportCategoryContainer.removeAllViews()
 
         if (expenseTransactions.isEmpty()) {
-            binding.tvReportNoCategories.visibility = View.VISIBLE
+
+            binding.reportSpendingChart.updateCategoryData(
+                emptyList(),
+                emptyList(),
+                0.0
+            )
+
             binding.reportCategoryContainer.addView(binding.tvReportNoCategories)
             return
         }
 
         val categoryTotals = expenseTransactions
-            .groupBy { it.category.ifBlank { "Other" } }
+            .groupBy {
+                it.category.ifBlank { "Other" }
+            }
             .mapValues { entry ->
                 entry.value.sumOf { it.amount }
             }
             .toList()
             .sortedByDescending { it.second }
+
+        // Send actual Firebase expense data to the donut chart.
+        binding.reportSpendingChart.updateCategoryData(
+            categoryTotals.map { it.first },
+            categoryTotals.map { it.second },
+            totalExpenses
+        )
 
         categoryTotals.forEachIndexed { index, category ->
 
@@ -229,7 +251,10 @@ class ReportFragment : Fragment() {
                 topMargin = dpToPx(9)
             }
 
-            binding.reportCategoryContainer.addView(progressBar, progressParams)
+            binding.reportCategoryContainer.addView(
+                progressBar,
+                progressParams
+            )
 
             if (index != categoryTotals.lastIndex) {
                 val spacer = View(requireContext())
@@ -239,7 +264,10 @@ class ReportFragment : Fragment() {
                     dpToPx(20)
                 )
 
-                binding.reportCategoryContainer.addView(spacer, spacerParams)
+                binding.reportCategoryContainer.addView(
+                    spacer,
+                    spacerParams
+                )
             }
         }
     }

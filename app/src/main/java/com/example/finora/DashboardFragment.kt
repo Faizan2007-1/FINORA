@@ -48,7 +48,10 @@ class DashboardFragment : Fragment() {
         return binding.root
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    override fun onViewCreated(
+        view: View,
+        savedInstanceState: Bundle?
+    ) {
         super.onViewCreated(view, savedInstanceState)
 
         observeUserProfile()
@@ -77,17 +80,23 @@ class DashboardFragment : Fragment() {
         }
 
         binding.btnExploreFeatures.setOnClickListener {
-            findNavController().navigate(R.id.featuresFragment)
+            findNavController().navigate(
+                R.id.featuresFragment
+            )
         }
 
         binding.ivProfile.setOnClickListener {
-            findNavController().navigate(R.id.profileFragment)
+            findNavController().navigate(
+                R.id.profileFragment
+            )
         }
     }
 
     private fun observeUserProfile() {
         viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewLifecycleOwner.repeatOnLifecycle(
+                Lifecycle.State.STARTED
+            ) {
                 authRepository.currentUser.collect { profile ->
 
                     val userName = profile?.fullName
@@ -99,11 +108,14 @@ class DashboardFragment : Fragment() {
                     val photoUrl = profile?.photoUrl.orEmpty()
 
                     if (photoUrl.isNotBlank()) {
+
                         binding.ivProfile.setPadding(0, 0, 0, 0)
 
                         binding.ivProfile.load(photoUrl) {
                             crossfade(true)
-                            transformations(CircleCropTransformation())
+                            transformations(
+                                CircleCropTransformation()
+                            )
 
                             listener(
                                 onError = { _, _ ->
@@ -116,11 +128,16 @@ class DashboardFragment : Fragment() {
                                 }
                             )
                         }
+
                     } else {
+
                         binding.ivProfile.setImageResource(
                             R.drawable.ic_profile_user
                         )
-                        binding.ivProfile.setPadding(13, 13, 13, 13)
+
+                        binding.ivProfile.setPadding(
+                            13, 13, 13, 13
+                        )
                     }
                 }
             }
@@ -132,7 +149,9 @@ class DashboardFragment : Fragment() {
             .currentUser?.uid ?: return
 
         viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewLifecycleOwner.repeatOnLifecycle(
+                Lifecycle.State.STARTED
+            ) {
                 transactionRepository.getTransactions(userId).collect { transactions ->
                     updateDashboard(transactions)
                 }
@@ -140,7 +159,9 @@ class DashboardFragment : Fragment() {
         }
     }
 
-    private fun updateDashboard(transactions: List<Transaction>) {
+    private fun updateDashboard(
+        transactions: List<Transaction>
+    ) {
 
         val totalIncome = transactions
             .filter {
@@ -162,65 +183,67 @@ class DashboardFragment : Fragment() {
 
         val currentCalendar = Calendar.getInstance()
 
-        val monthlyExpenses = transactions
+        val monthlyTransactions = transactions.filter {
+            isSameMonth(it.date, currentCalendar)
+        }
+
+        val monthlyExpenses = monthlyTransactions
             .filter {
-                it.type.equals("Expense", ignoreCase = true) &&
-                        isSameMonth(it.date, currentCalendar)
+                it.type.equals("Expense", ignoreCase = true)
             }
             .sumOf { it.amount }
 
         binding.tvMonthlyExpenses.text = formatAmount(monthlyExpenses)
 
-        updateSpendingChart(transactions)
+        updateCategorySpendingChart(monthlyTransactions)
 
-        showRecentTransactions(transactions.take(5))
+        showRecentTransactions(
+            transactions.take(5)
+        )
     }
 
-    private fun updateSpendingChart(transactions: List<Transaction>) {
+    private fun updateCategorySpendingChart(
+        transactions: List<Transaction>
+    ) {
 
-        val days = listOf(
-            "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"
-        )
+        val categoryTotals = transactions
+            .filter {
+                it.type.equals("Expense", ignoreCase = true)
+            }
+            .groupBy {
+                it.category.trim().ifBlank {
+                    "Other"
+                }
+            }
+            .mapValues { (_, categoryTransactions) ->
+                categoryTransactions.sumOf { it.amount }
+            }
+            .filterValues { it > 0.0 }
+            .toList()
+            .sortedByDescending { it.second }
 
-        val dailyExpenses = MutableList(7) { 0.0 }
+        val topCategories = categoryTotals.take(5)
 
-        val weekStart = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
+        val otherAmount = categoryTotals
+            .drop(5)
+            .sumOf { it.second }
 
-            val dayOffset = (get(Calendar.DAY_OF_WEEK) + 5) % 7
-            add(Calendar.DAY_OF_MONTH, -dayOffset)
+        val chartCategories = topCategories.toMutableList()
+
+        if (otherAmount > 0.0) {
+            chartCategories.add(
+                "Other" to otherAmount
+            )
         }
 
-        val startTime = weekStart.timeInMillis
+        val labels = chartCategories.map { it.first }
+        val amounts = chartCategories.map { it.second }
+        val total = amounts.sum()
 
-        val weekEnd = (weekStart.clone() as Calendar).apply {
-            add(Calendar.DAY_OF_MONTH, 7)
-        }.timeInMillis
-
-        transactions
-            .filter {
-                it.type.equals("Expense", ignoreCase = true) &&
-                        it.date >= startTime &&
-                        it.date < weekEnd
-            }
-            .forEach { transaction ->
-
-                val transactionCalendar = Calendar.getInstance().apply {
-                    timeInMillis = transaction.date
-                }
-
-                val dayIndex =
-                    (transactionCalendar.get(Calendar.DAY_OF_WEEK) + 5) % 7
-
-                dailyExpenses[dayIndex] += transaction.amount
-            }
-
-        binding.spendingChart.updateData(
-            days,
-            dailyExpenses
+        binding.spendingChart.updateCategoryData(
+            labels,
+            amounts,
+            total
         )
     }
 
@@ -239,7 +262,9 @@ class DashboardFragment : Fragment() {
                 currentCalendar.get(Calendar.MONTH)
     }
 
-    private fun showRecentTransactions(transactions: List<Transaction>) {
+    private fun showRecentTransactions(
+        transactions: List<Transaction>
+    ) {
 
         binding.layoutRecentTransactions.removeAllViews()
 
@@ -286,12 +311,17 @@ class DashboardFragment : Fragment() {
 
             val title = TextView(requireContext()).apply {
                 text = transaction.title.ifBlank {
-                    transaction.category.ifBlank { "Transaction" }
+                    transaction.category.ifBlank {
+                        "Transaction"
+                    }
                 }
 
                 setTextColor(Color.WHITE)
                 textSize = 14f
-                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTypeface(
+                    null,
+                    android.graphics.Typeface.BOLD
+                )
             }
 
             val category = TextView(requireContext()).apply {
@@ -335,7 +365,10 @@ class DashboardFragment : Fragment() {
                 )
 
                 textSize = 13f
-                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTypeface(
+                    null,
+                    android.graphics.Typeface.BOLD
+                )
             }
 
             row.addView(details)
@@ -346,11 +379,17 @@ class DashboardFragment : Fragment() {
     }
 
     private fun formatAmount(amount: Double): String {
-        return "Rs. " + String.format(Locale.US, "%,.0f", amount)
+        return "Rs. " + String.format(
+            Locale.US,
+            "%,.0f",
+            amount
+        )
     }
 
     private fun dp(value: Int): Int {
-        return (value * resources.displayMetrics.density).toInt()
+        return (
+                value * resources.displayMetrics.density
+                ).toInt()
     }
 
     override fun onDestroyView() {
